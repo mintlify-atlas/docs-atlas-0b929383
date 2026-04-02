@@ -1,0 +1,320 @@
+---
+title: "Enums"
+description: "Named constants for browser names, device types, OS names, CPU architectures, and more. Import from `ua-parser-js/enums` to compare parsed results without hardcoding strings."
+---
+
+## Import
+
+```javascript
+import {
+  BrowserName,
+  BrowserType,
+  CPUArch,
+  DeviceType,
+  DeviceVendor,
+  EngineName,
+  OSName,
+} from 'ua-parser-js/enums';
+```
+
+## Usage
+
+Use enum values instead of raw strings when comparing parser results. This avoids typos and makes refactoring easier.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { BrowserType, DeviceType } from 'ua-parser-js/enums';
+
+const parser = new UAParser();
+const result = parser.getResult();
+
+if (result.browser.type === BrowserType.CRAWLER) {
+  // handle crawler
+}
+
+if (result.device.type === DeviceType.MOBILE) {
+  // handle mobile device
+}
+```
+
+---
+
+## BrowserName
+
+Constants for browser names returned in `result.browser.name`.
+
+<Accordion title="Representative values">
+
+```javascript
+import { BrowserName } from 'ua-parser-js/enums';
+
+BrowserName.CHROME          // 'Chrome'
+BrowserName.CHROME_HEADLESS // 'Chrome Headless'
+BrowserName.CHROME_MOBILE   // 'Mobile Chrome'
+BrowserName.CHROME_WEBVIEW  // 'Chrome WebView'
+BrowserName.EDGE            // 'Edge'
+BrowserName.EDGE_WEBVIEW2   // 'Edge WebView2'
+BrowserName.FIREFOX         // 'Firefox'
+BrowserName.FIREFOX_FOCUS   // 'Firefox Focus'
+BrowserName.FIREFOX_MOBILE  // 'Mobile Firefox'
+BrowserName.SAFARI          // 'Safari'
+BrowserName.SAFARI_MOBILE   // 'Mobile Safari'
+BrowserName.OPERA           // 'Opera'
+BrowserName.OPERA_GX        // 'Opera GX'
+BrowserName.OPERA_MINI      // 'Opera Mini'
+BrowserName.BRAVE           // 'Brave'
+BrowserName.VIVALDI         // 'Vivaldi'
+BrowserName.SAMSUNG         // 'Samsung Internet'
+BrowserName.YANDEX          // 'Yandex'
+BrowserName.UC              // 'UCBrowser'
+BrowserName.DUCKDUCKGO      // 'DuckDuckGo'
+BrowserName.IE              // 'IE'
+BrowserName.INSTAGRAM       // 'Instagram'
+BrowserName.WECHAT          // 'WeChat'
+BrowserName.TIKTOK          // 'TikTok'
+BrowserName.LINE            // 'Line'
+// ... and many more
+```
+
+</Accordion>
+
+The full list includes over 150 browser identifiers covering mainstream browsers, mobile browsers, legacy browsers, in-app browsers, and specialty browsers.
+
+---
+
+## BrowserType
+
+Constants for the `result.browser.type` field. Browser type is only present when using the appropriate [extension](/api/extensions).
+
+```javascript
+import { BrowserType } from 'ua-parser-js/enums';
+
+BrowserType.CRAWLER     // 'crawler'
+BrowserType.CLI         // 'cli'
+BrowserType.EMAIL       // 'email'
+BrowserType.FETCHER     // 'fetcher'
+BrowserType.INAPP       // 'inapp'
+BrowserType.MEDIAPLAYER // 'mediaplayer'
+BrowserType.LIBRARY     // 'library'
+```
+
+---
+
+## CPUArch
+
+Constants for CPU architecture returned in `result.cpu.architecture`.
+
+```javascript
+import { CPUArch } from 'ua-parser-js/enums';
+
+CPUArch['68K']  // '68k'
+CPUArch.ALPHA   // 'alpha'
+CPUArch.ARM     // 'arm'
+CPUArch.ARM_64  // 'arm64'
+CPUArch.ARM_HF  // 'armhf'
+CPUArch.AVR     // 'avr'
+CPUArch.AVR_32  // 'avr32'
+CPUArch.IA64    // 'ia64'
+CPUArch.IRIX    // 'irix'
+CPUArch.IRIX_64 // 'irix64'
+CPUArch.MIPS    // 'mips'
+CPUArch.MIPS_64 // 'mips64'
+CPUArch.PA_RISC // 'pa-risc'
+CPUArch.PPC     // 'ppc'
+CPUArch.SPARC   // 'sparc'
+CPUArch.SPARC_64 // 'sparc64'
+CPUArch.X86     // 'ia32'
+CPUArch.X86_64  // 'amd64'
+```
+
+<Note>
+  `CPUArch.X86` maps to `'ia32'` and `CPUArch.X86_64` maps to `'amd64'`. Use the enum constants rather than the raw strings to avoid confusion.
+</Note>
+
+---
+
+## DeviceType
+
+Constants for device type returned in `result.device.type`.
+
+```javascript
+import { DeviceType } from 'ua-parser-js/enums';
+
+DeviceType.CONSOLE   // 'console'
+DeviceType.EMBEDDED  // 'embedded'
+DeviceType.MOBILE    // 'mobile'
+DeviceType.SMARTTV   // 'smarttv'
+DeviceType.TABLET    // 'tablet'
+DeviceType.WEARABLE  // 'wearable'
+DeviceType.XR        // 'xr'
+```
+
+---
+
+## DeviceVendor
+
+Constants for device vendor returned in `result.device.vendor`.
+
+<Accordion title="Representative values">
+
+```javascript
+import { DeviceVendor } from 'ua-parser-js/enums';
+
+DeviceVendor.APPLE      // 'Apple'
+DeviceVendor.SAMSUNG    // 'Samsung'
+DeviceVendor.GOOGLE     // 'Google'
+DeviceVendor.MICROSOFT  // 'Microsoft'
+DeviceVendor.HUAWEI     // 'Huawei'
+DeviceVendor.XIAOMI     // 'Xiaomi'
+DeviceVendor.SONY       // 'Sony'
+DeviceVendor.LG         // 'LG'
+DeviceVendor.HTC        // 'HTC'
+DeviceVendor.MOTOROLA   // 'Motorola'
+DeviceVendor.NOKIA      // 'Nokia'
+DeviceVendor.ONEPLUS    // 'OnePlus'
+DeviceVendor.OPPO       // 'OPPO'
+DeviceVendor.LENOVO     // 'Lenovo'
+DeviceVendor.ASUS       // 'ASUS'
+DeviceVendor.AMAZON     // 'Amazon'
+DeviceVendor.NINTENDO   // 'Nintendo'
+DeviceVendor.XBOX       // 'Xbox'  // (vendor is Microsoft for Xbox devices)
+DeviceVendor.TESLA      // 'Tesla'
+DeviceVendor.VALVE      // 'Valve'
+// ... and many more
+```
+
+</Accordion>
+
+---
+
+## EngineName
+
+Constants for rendering engine name returned in `result.engine.name`.
+
+```javascript
+import { EngineName } from 'ua-parser-js/enums';
+
+EngineName.AMAYA    // 'Amaya'
+EngineName.ARKWEB   // 'ArkWeb'
+EngineName.BLINK    // 'Blink'
+EngineName.DILLO    // 'Dillo'
+EngineName.EDGEHTML // 'EdgeHTML'
+EngineName.FLOW     // 'Flow'
+EngineName.GECKO    // 'Gecko'
+EngineName.GOANNA   // 'Goanna'
+EngineName.ICAB     // 'iCab'
+EngineName.KHTML    // 'KHTML'
+EngineName.LIBWEB   // 'LibWeb'
+EngineName.LINKS    // 'Links'
+EngineName.LYNX     // 'Lynx'
+EngineName.NETFRONT // 'NetFront'
+EngineName.NETSURF  // 'NetSurf'
+EngineName.PRESTO   // 'Presto'
+EngineName.SERVO    // 'Servo'
+EngineName.TASMAN   // 'Tasman'
+EngineName.TRIDENT  // 'Trident'
+EngineName.W3M      // 'w3m'
+EngineName.WEBKIT   // 'WebKit'
+```
+
+---
+
+## OSName
+
+Constants for operating system name returned in `result.os.name`.
+
+<Accordion title="Representative values">
+
+```javascript
+import { OSName } from 'ua-parser-js/enums';
+
+OSName.WINDOWS         // 'Windows'
+OSName.WINDOWS_PHONE   // 'Windows Phone'
+OSName.WINDOWS_MOBILE  // 'Windows Mobile'
+OSName.WINDOWS_RT      // 'Windows RT'
+OSName.MACOS           // 'macOS'
+OSName.IOS             // 'iOS'
+OSName.WATCHOS         // 'watchOS'
+OSName.ANDROID         // 'Android'
+OSName.CHROME_OS       // 'Chrome OS'
+OSName.LINUX           // 'Linux'
+OSName.UBUNTU          // 'Ubuntu'
+OSName.DEBIAN          // 'Debian'
+OSName.FEDORA          // 'Fedora'
+OSName.FREEBSD         // 'FreeBSD'
+OSName.HARMONYOS       // 'HarmonyOS'
+OSName.FUCHSIA         // 'Fuchsia'
+OSName.TIZEN           // 'Tizen'
+OSName.KAIOS           // 'KaiOS'
+OSName.PLAYSTATION     // 'PlayStation'
+OSName.XBOX            // 'Xbox'
+// ... and many more
+```
+
+</Accordion>
+
+---
+
+## Extension enum
+
+The `Extension` enum contains name constants used internally by the extensions submodule. Its structure mirrors the extension categories.
+
+```javascript
+import { Extension } from 'ua-parser-js/enums';
+
+// Browser name constants by category
+Extension.BrowserName.CLI.CURL           // 'curl'
+Extension.BrowserName.CLI.WGET           // 'Wget'
+Extension.BrowserName.CLI.POWERSHELL     // 'PowerShell'
+
+Extension.BrowserName.Crawler.GOOGLE_BOT         // 'Googlebot'
+Extension.BrowserName.Crawler.MICROSOFT_BINGBOT  // 'Bingbot'
+Extension.BrowserName.Crawler.OPENAI_GPTBOT      // 'GPTBot'
+
+Extension.BrowserName.Fetcher.DISCORD_BOT        // 'Discordbot'
+Extension.BrowserName.Fetcher.SLACK_BOT          // 'Slackbot'
+Extension.BrowserName.Fetcher.TELEGRAM_BOT       // 'TelegramBot'
+Extension.BrowserName.Fetcher.META_WHATSAPP      // 'WhatsApp'
+
+Extension.BrowserName.InApp.DISCORD              // 'Discord'
+Extension.BrowserName.InApp.TEAMS                // 'Teams'
+Extension.BrowserName.InApp.TIKTOK_LITE          // 'TikTok Lite'
+Extension.BrowserName.InApp.VSCODE               // 'VS Code'
+
+Extension.BrowserName.Library.AXIOS              // 'axios'
+Extension.BrowserName.Library.NODE_FETCH         // 'node-fetch'
+Extension.BrowserName.Library.PYTHON_REQUESTS    // 'python-requests'
+Extension.BrowserName.Library.OKHTTP             // 'OkHttp'
+
+// Device vendor constants by category
+Extension.DeviceVendor.Vehicle.BMW               // 'BMW'
+Extension.DeviceVendor.Vehicle.TESLA             // 'Tesla'
+Extension.DeviceVendor.Vehicle.VOLVO             // 'Volvo'
+```
+
+---
+
+## Deprecated aliases
+
+The following exports are aliases kept for backward compatibility. Prefer the new names in all new code.
+
+<Warning>
+  These aliases are deprecated and may be removed in a future major version.
+</Warning>
+
+| Deprecated export | Use instead   |
+| ----------------- | ------------- |
+| `Browser`         | `BrowserName` |
+| `CPU`             | `CPUArch`     |
+| `Device`          | `DeviceType`  |
+| `Vendor`          | `DeviceVendor`|
+| `OS`              | `OSName`      |
+| `Engine`          | `EngineName`  |
+
+```javascript
+// Deprecated — works but not recommended
+import { Browser, CPU, Device, Vendor, OS, Engine } from 'ua-parser-js/enums';
+
+// Preferred
+import { BrowserName, CPUArch, DeviceType, DeviceVendor, OSName, EngineName } from 'ua-parser-js/enums';
+```

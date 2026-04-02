@@ -1,80 +1,159 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Parse your first user-agent string with UAParser.js in under a minute."
 ---
 
-## Get started in three steps
+<Steps>
+  <Step title="Install the package">
+    <CodeGroup>
+      ```bash npm
+      npm install ua-parser-js
+      ```
+      ```bash yarn
+      yarn add ua-parser-js
+      ```
+      ```bash pnpm
+      pnpm add ua-parser-js
+      ```
+    </CodeGroup>
+  </Step>
 
-Get your documentation site running locally and make your first customization.
+  <Step title="Parse the current environment">
+    When called without arguments, UAParser reads the current browser's user-agent string automatically.
 
-### Step 1: Set up your local environment
+    <Tabs>
+      <Tab title="JavaScript (ESM)">
+        ```javascript
+        import { UAParser } from 'ua-parser-js';
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+        const result = new UAParser().getResult();
 
-### Step 2: Deploy your changes
+        console.log(result.browser.name);    // e.g. "Chrome"
+        console.log(result.browser.version); // e.g. "120.0.0.0"
+        console.log(result.os.name);         // e.g. "Windows"
+        console.log(result.os.version);      // e.g. "10"
+        console.log(result.device.type);     // e.g. "mobile" or undefined (desktop)
+        console.log(result.cpu.architecture);// e.g. "amd64"
+        ```
+      </Tab>
+      <Tab title="TypeScript">
+        ```typescript
+        import { UAParser, IResult } from 'ua-parser-js';
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+        const result: IResult = new UAParser().getResult();
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+        console.log(result.browser.name);    // string | undefined
+        console.log(result.os.name);         // string | undefined
+        console.log(result.device.type);     // DeviceTypes | undefined
+        ```
+      </Tab>
+      <Tab title="CommonJS">
+        ```javascript
+        const { UAParser } = require('ua-parser-js');
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+        const result = new UAParser().getResult();
+        console.log(result.browser.name);
+        ```
+      </Tab>
+    </Tabs>
 
-### Step 3: Go live
+    <Info>
+      Properties that cannot be detected return `undefined`, not `null` or an empty string.
+    </Info>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    A full result object looks like this:
+
+    ```javascript
+    {
+      ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ...",
+      browser: { name: "Chrome", version: "120.0.0.0", major: "120", type: undefined },
+      engine:  { name: "Blink", version: "120.0.0.0" },
+      os:      { name: "Windows", version: "10" },
+      device:  { type: undefined, vendor: undefined, model: undefined },
+      cpu:     { architecture: "amd64" }
+    }
+    ```
+  </Step>
+
+  <Step title="Parse a specific UA string">
+    Pass any user-agent string directly to the constructor or as a function call:
+
+    ```javascript
+    import { UAParser } from 'ua-parser-js';
+
+    const ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15';
+    const result = UAParser(ua); // function call style — no `new` needed
+
+    console.log(result.browser.name);  // "Mobile Safari"
+    console.log(result.os.name);       // "iOS"
+    console.log(result.os.version);    // "17.0"
+    console.log(result.device.type);   // "mobile"
+    console.log(result.device.vendor); // "Apple"
+    console.log(result.device.model);  // "iPhone"
+    ```
+
+    You can also use individual getters instead of `getResult()`:
+
+    ```javascript
+    const parser = new UAParser(ua);
+
+    const browser = parser.getBrowser(); // { name: "Mobile Safari", version: "...", ... }
+    const os      = parser.getOS();      // { name: "iOS", version: "17.0" }
+    const device  = parser.getDevice();  // { type: "mobile", vendor: "Apple", model: "iPhone" }
+    ```
+  </Step>
+
+  <Step title="Enhance accuracy with Client Hints">
+    Modern browsers freeze user-agent strings. Use `withClientHints()` for more accurate results:
+
+    ```javascript
+    import { UAParser } from 'ua-parser-js';
+
+    // Browser-side (async)
+    const result = await UAParser().getResult().withClientHints();
+    console.log(result.browser.version); // Accurate version from Client Hints API
+
+    // Node.js server-side (pass request headers)
+    app.get('/', async (req, res) => {
+      const result = await UAParser(req.headers).getResult().withClientHints(req.headers);
+      res.json(result);
+    });
+    ```
+  </Step>
+</Steps>
+
+## Useful methods on results
+
+### `is()` — easy comparisons
+
+```javascript
+const result = UAParser(ua);
+
+result.browser.is("Chrome");    // true/false
+result.os.is("Windows");        // true/false
+result.device.is("mobile");     // true/false
+```
+
+### `toString()` — human-readable output
+
+```javascript
+result.browser.toString(); // "Chrome 120"
+result.os.toString();      // "Windows 10"
+```
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Core Usage" icon="book" href="/usage/basic-parsing">
+    Explore all parsing patterns, headers support, and method chaining.
+  </Card>
+  <Card title="Client Hints" icon="satellite" href="/usage/client-hints">
+    Get more accurate results using the Client Hints API.
+  </Card>
+  <Card title="Bot Detection" icon="robot" href="/modules/bot-detection">
+    Identify bots, AI crawlers, and AI assistants.
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/uaparser-class">
+    Full API documentation for all classes and methods.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

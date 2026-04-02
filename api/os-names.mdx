@@ -1,0 +1,256 @@
+---
+title: 'OS Names'
+description: 'Complete reference for all recognized operating system names and rendering engines in UAParser.js.'
+---
+
+The `OSName` enum contains every operating system name that UAParser.js can recognize. When you call `getOS()`, the returned `.name` property will be one of these string values — or `undefined` if the OS is unrecognized.
+
+`EngineName` covers browser rendering engines, which are often paired with OS detection when targeting specific platform capabilities.
+
+## Import
+
+```javascript
+import { OSName, EngineName } from 'ua-parser-js/enums';
+```
+
+## Usage examples
+
+```javascript
+import UAParser from 'ua-parser-js';
+import { OSName, EngineName } from 'ua-parser-js/enums';
+
+const result = new UAParser().getResult();
+
+// Compare using the enum constant
+if (result.os.name === OSName.WINDOWS) {
+  console.log('Windows OS detected');
+}
+
+// Or use the .is() helper
+if (result.os.is('Windows')) {
+  console.log('Windows OS detected');
+}
+
+// Check rendering engine
+if (result.engine.name === EngineName.BLINK) {
+  console.log('Blink engine (Chrome, Edge, Opera, etc.)');
+}
+```
+
+---
+
+## OSName
+
+All values are from the `OSName` enum. Each row shows the constant and the string value it maps to.
+
+<AccordionGroup>
+
+  <Accordion title="Mobile operating systems">
+
+| Constant | Value |
+|---|---|
+| `OSName.ANDROID` | `"Android"` |
+| `OSName.ANDROID_X86` | `"Android-x86"` |
+| `OSName.BADA` | `"Bada"` |
+| `OSName.BLACKBERRY` | `"BlackBerry"` |
+| `OSName.FIREFOX_OS` | `"Firefox OS"` |
+| `OSName.HARMONYOS` | `"HarmonyOS"` |
+| `OSName.IOS` | `"iOS"` |
+| `OSName.KAIOS` | `"KaiOS"` |
+| `OSName.MAEMO` | `"Maemo"` |
+| `OSName.MEEGO` | `"MeeGo"` |
+| `OSName.OPENHARMONY` | `"OpenHarmony"` |
+| `OSName.PALM` | `"Palm"` |
+| `OSName.RIM_TABLET_OS` | `"RIM Tablet OS"` |
+| `OSName.SAILFISH` | `"Sailfish"` |
+| `OSName.SERIES40` | `"Series40"` |
+| `OSName.SYMBIAN` | `"Symbian"` |
+| `OSName.TIZEN` | `"Tizen"` |
+| `OSName.UBUNTU_TOUCH` | `"Ubuntu Touch"` |
+| `OSName.WATCHOS` | `"watchOS"` |
+| `OSName.WEBOS` | `"WebOS"` |
+| `OSName.WINDOWS_MOBILE` | `"Windows Mobile"` |
+| `OSName.WINDOWS_PHONE` | `"Windows Phone"` |
+
+  </Accordion>
+
+  <Accordion title="Desktop Windows">
+
+| Constant | Value |
+|---|---|
+| `OSName.WINDOWS` | `"Windows"` |
+| `OSName.WINDOWS_CE` | `"Windows CE"` |
+| `OSName.WINDOWS_IOT` | `"Windows IoT"` |
+| `OSName.WINDOWS_RT` | `"Windows RT"` |
+
+  </Accordion>
+
+  <Accordion title="Desktop Apple">
+
+| Constant | Value |
+|---|---|
+| `OSName.MACOS` | `"macOS"` |
+| `OSName.IOS` | `"iOS"` |
+| `OSName.WATCHOS` | `"watchOS"` |
+
+  </Accordion>
+
+  <Accordion title="Linux distributions">
+
+| Constant | Value |
+|---|---|
+| `OSName.LINUX` | `"Linux"` |
+| `OSName.ARCH` | `"Arch"` |
+| `OSName.CENTOS` | `"CentOS"` |
+| `OSName.CHROME_OS` | `"Chrome OS"` |
+| `OSName.DEBIAN` | `"Debian"` |
+| `OSName.DEEPIN` | `"Deepin"` |
+| `OSName.ELEMENTARY_OS` | `"elementary OS"` |
+| `OSName.FEDORA` | `"Fedora"` |
+| `OSName.FUCHSIA` | `"Fuchsia"` |
+| `OSName.GENTOO` | `"Gentoo"` |
+| `OSName.GNU` | `"GNU"` |
+| `OSName.JOLI` | `"Joli"` |
+| `OSName.KNOPPIX` | `"Knoppix"` |
+| `OSName.KUBUNTU` | `"Kubuntu"` |
+| `OSName.LINPUS` | `"Linpus"` |
+| `OSName.LINSPIRE` | `"Linspire"` |
+| `OSName.MAGEIA` | `"Mageia"` |
+| `OSName.MANDRIVA` | `"Mandriva"` |
+| `OSName.MANJARO` | `"Manjaro"` |
+| `OSName.MINT` | `"Mint"` |
+| `OSName.PCLINUXOS` | `"PCLinuxOS"` |
+| `OSName.RASPBIAN` | `"Raspbian"` |
+| `OSName.REDHAT` | `"RedHat"` |
+| `OSName.SABAYON` | `"Sabayon"` |
+| `OSName.SLACKWARE` | `"Slackware"` |
+| `OSName.SUSE` | `"SUSE"` |
+| `OSName.UBUNTU` | `"Ubuntu"` |
+| `OSName.VECTORLINUX` | `"VectorLinux"` |
+| `OSName.XUBUNTU` | `"Xubuntu"` |
+| `OSName.ZENWALK` | `"Zenwalk"` |
+
+  </Accordion>
+
+  <Accordion title="Unix & BSD variants">
+
+| Constant | Value |
+|---|---|
+| `OSName.AIX` | `"AIX"` |
+| `OSName.DRAGONFLY` | `"DragonFly"` |
+| `OSName.FREEBSD` | `"FreeBSD"` |
+| `OSName.GHOSTBSD` | `"GhostBSD"` |
+| `OSName.HAIKU` | `"Haiku"` |
+| `OSName.HP_UX` | `"HP-UX"` |
+| `OSName.HURD` | `"Hurd"` |
+| `OSName.MINIX` | `"Minix"` |
+| `OSName.NETBSD` | `"NetBSD"` |
+| `OSName.OPENBSD` | `"OpenBSD"` |
+| `OSName.OPENVMS` | `"OpenVMS"` |
+| `OSName.PC_BSD` | `"PC-BSD"` |
+| `OSName.PLAN9` | `"Plan9"` |
+| `OSName.QNX` | `"QNX"` |
+| `OSName.RISC_OS` | `"RISC OS"` |
+| `OSName.SOLARIS` | `"Solaris"` |
+| `OSName.UNIX` | `"Unix"` |
+
+  </Accordion>
+
+  <Accordion title="Smart TV & embedded OS">
+
+| Constant | Value |
+|---|---|
+| `OSName.CHROMECAST` | `"Chromecast"` |
+| `OSName.CHROMECAST_ANDROID` | `"Chromecast Android"` |
+| `OSName.CHROMECAST_FUCHSIA` | `"Chromecast Fuchsia"` |
+| `OSName.CHROMECAST_LINUX` | `"Chromecast Linux"` |
+| `OSName.CHROMECAST_SMARTSPEAKER` | `"Chromecast SmartSpeaker"` |
+| `OSName.CONTIKI` | `"Contiki"` |
+| `OSName.NETRANGE` | `"NetRange"` |
+| `OSName.NETTV` | `"NetTV"` |
+| `OSName.PICO` | `"Pico"` |
+| `OSName.TIZEN` | `"Tizen"` |
+| `OSName.VEGA_OS` | `"Vega OS"` |
+| `OSName.WEBOS` | `"WebOS"` |
+
+  </Accordion>
+
+  <Accordion title="Gaming & console OS">
+
+| Constant | Value |
+|---|---|
+| `OSName.NINTENDO` | `"Nintendo"` |
+| `OSName.PLAYSTATION` | `"PlayStation"` |
+| `OSName.XBOX` | `"Xbox"` |
+
+  </Accordion>
+
+  <Accordion title="Other & historical OS">
+
+| Constant | Value |
+|---|---|
+| `OSName.AMIGA_OS` | `"Amiga OS"` |
+| `OSName.ARCAOS` | `"ArcaOS"` |
+| `OSName.BEOS` | `"BeOS"` |
+| `OSName.MORPH_OS` | `"Morph OS"` |
+| `OSName.OS2` | `"OS/2"` |
+| `OSName.SERENITYOS` | `"SerenityOS"` |
+
+  </Accordion>
+
+</AccordionGroup>
+
+---
+
+## EngineName
+
+The `EngineName` enum identifies browser rendering engines returned by `getEngine().name`. Engine name is often paired with OS detection when targeting specific rendering or API capabilities.
+
+| Constant | Value | Used by |
+|---|---|---|
+| `EngineName.AMAYA` | `"Amaya"` | Amaya (W3C browser) |
+| `EngineName.ARKWEB` | `"ArkWeb"` | Huawei HarmonyOS browsers |
+| `EngineName.BLINK` | `"Blink"` | Chrome, Edge (Chromium), Opera, Samsung Internet, Brave, Vivaldi |
+| `EngineName.DILLO` | `"Dillo"` | Dillo browser |
+| `EngineName.EDGEHTML` | `"EdgeHTML"` | Legacy Edge (pre-Chromium) |
+| `EngineName.FLOW` | `"Flow"` | Flow browser |
+| `EngineName.GECKO` | `"Gecko"` | Firefox, SeaMonkey, Thunderbird |
+| `EngineName.GOANNA` | `"Goanna"` | PaleMoon, Basilisk |
+| `EngineName.ICAB` | `"iCab"` | iCab browser |
+| `EngineName.KHTML` | `"KHTML"` | Konqueror |
+| `EngineName.LIBWEB` | `"LibWeb"` | Ladybird browser |
+| `EngineName.LINKS` | `"Links"` | Links browser |
+| `EngineName.LYNX` | `"Lynx"` | Lynx terminal browser |
+| `EngineName.NETFRONT` | `"NetFront"` | NetFront mobile browser |
+| `EngineName.NETSURF` | `"NetSurf"` | NetSurf browser |
+| `EngineName.PRESTO` | `"Presto"` | Legacy Opera (pre-Blink) |
+| `EngineName.SERVO` | `"Servo"` | Servo (Mozilla research engine) |
+| `EngineName.TASMAN` | `"Tasman"` | Internet Explorer for Mac |
+| `EngineName.TRIDENT` | `"Trident"` | Internet Explorer |
+| `EngineName.W3M` | `"w3m"` | w3m terminal browser |
+| `EngineName.WEBKIT` | `"WebKit"` | Safari, Chrome (pre-Blink fork), iOS browsers |
+
+### Engine detection example
+
+```javascript
+import UAParser from 'ua-parser-js';
+import { EngineName } from 'ua-parser-js/enums';
+
+const { engine } = new UAParser().getResult();
+
+if (engine.name === EngineName.WEBKIT) {
+  // Safari or iOS browser — may need WebKit-specific CSS prefixes
+}
+
+if (engine.name === EngineName.GECKO) {
+  // Firefox-family browser
+}
+
+if (engine.name === EngineName.TRIDENT) {
+  // Internet Explorer — consider legacy compatibility
+}
+```
+
+<Tip>
+On iOS, all browsers (Chrome, Firefox, Edge, etc.) are required to use WebKit. If you need to distinguish Chrome from Safari on iOS, check `result.browser.name` rather than `result.engine.name`.
+</Tip>

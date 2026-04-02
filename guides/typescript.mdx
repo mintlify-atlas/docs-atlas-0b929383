@@ -1,0 +1,227 @@
+---
+title: 'TypeScript usage'
+description: 'Type definitions, interfaces, and enums bundled with UAParser.js v2.'
+---
+
+UAParser.js v2 ships its own TypeScript declarations — no `@types/` package is needed. The types are declared in `src/main/ua-parser.d.ts` and are automatically resolved by TypeScript when you install the package.
+
+<Note>
+TypeScript 4.7 or later is recommended to take full advantage of the ESM exports map (`exports` field in `package.json`).
+</Note>
+
+## Importing types
+
+```typescript
+import type { IBrowser, ICPU, IDevice, IEngine, IOS, IResult, UAParserExt, UAParserHeaders } from 'ua-parser-js';
+```
+
+All types are exported from the root entry point. You do not need to reference any path inside `src/`.
+
+## Interfaces
+
+### `IBrowser`
+
+```typescript
+interface IBrowser {
+  name?: string;
+  version?: string;
+  major?: string;
+  type?: BrowserTypes; // 'crawler' | 'cli' | 'email' | 'fetcher' | 'inapp' | 'mediaplayer' | 'library'
+  is(val: string): boolean;
+  toString(): string;
+  withClientHints(): PromiseLike<IBrowser> | IBrowser;
+  withFeatureCheck(): PromiseLike<IBrowser> | IBrowser;
+}
+```
+
+### `ICPU`
+
+```typescript
+interface ICPU {
+  architecture?: CPUArchs; // 'amd64' | 'arm' | 'arm64' | 'ia32' | 'ia64' | ...
+  is(val: string): boolean;
+  toString(): string;
+  withClientHints(): PromiseLike<ICPU> | ICPU;
+  withFeatureCheck(): PromiseLike<ICPU> | ICPU;
+}
+```
+
+### `IDevice`
+
+```typescript
+interface IDevice {
+  type?: DeviceTypes; // 'console' | 'embedded' | 'mobile' | 'smarttv' | 'tablet' | 'wearable' | 'xr'
+  vendor?: string;
+  model?: string;
+  is(val: string): boolean;
+  toString(): string;
+  withClientHints(): PromiseLike<IDevice> | IDevice;
+  withFeatureCheck(): PromiseLike<IDevice> | IDevice;
+}
+```
+
+### `IEngine`
+
+```typescript
+interface IEngine {
+  name?: EngineNames; // 'Blink' | 'Gecko' | 'WebKit' | 'Trident' | ...
+  version?: string;
+  is(val: string): boolean;
+  toString(): string;
+  withClientHints(): PromiseLike<IEngine> | IEngine;
+  withFeatureCheck(): PromiseLike<IEngine> | IEngine;
+}
+```
+
+### `IOS`
+
+```typescript
+interface IOS {
+  name?: string;
+  version?: string;
+  is(val: string): boolean;
+  toString(): string;
+  withClientHints(): PromiseLike<IOS> | IOS;
+  withFeatureCheck(): PromiseLike<IOS> | IOS;
+}
+```
+
+### `IResult`
+
+The top-level result returned by `getResult()` or by calling `UAParser()` as a function.
+
+```typescript
+interface IResult {
+  ua: string;
+  browser: IBrowser;
+  cpu: ICPU;
+  device: IDevice;
+  engine: IEngine;
+  os: IOS;
+  is(val: string): boolean;
+  toString(): string;
+  withClientHints(): PromiseLike<IResult> | IResult;
+  withFeatureCheck(): PromiseLike<IResult> | IResult;
+}
+```
+
+### `UAParserHeaders`
+
+Accepts either a standard `Headers` object or a plain object with string header values, as you would receive from a Node.js HTTP request.
+
+```typescript
+type UAParserHeaders = Record<string, string | string[] | undefined> | Headers;
+```
+
+### `UAParserExt`
+
+The shape for custom or predefined extension objects. Each property corresponds to a parser component and contains an array of regex patterns.
+
+```typescript
+type UAParserExt =
+  | Partial<Record<'browser' | 'cpu' | 'device' | 'engine' | 'os', RegexMap>>
+  | Partial<Record<'browser' | 'cpu' | 'device' | 'engine' | 'os', RegexMap>>[];
+```
+
+## Typed usage examples
+
+### Basic typed parsing
+
+```typescript
+import { UAParser } from 'ua-parser-js';
+import type { IBrowser, IResult } from 'ua-parser-js';
+
+const parser = new UAParser();
+const result: IResult = parser.getResult();
+const browser: IBrowser = parser.getBrowser();
+
+console.log(result.ua);
+console.log(browser.name);  // string | undefined
+console.log(browser.type);  // BrowserTypes | undefined
+```
+
+### Passing typed headers on the server
+
+```typescript
+import { UAParser } from 'ua-parser-js';
+import type { UAParserHeaders } from 'ua-parser-js';
+import type { IncomingHttpHeaders } from 'http';
+
+function parseRequest(headers: IncomingHttpHeaders) {
+  // IncomingHttpHeaders satisfies UAParserHeaders
+  const result = UAParser(headers as UAParserHeaders);
+  return result;
+}
+```
+
+### Using `withClientHints()` with correct types
+
+`withClientHints()` returns a `PromiseLike`, so the return type depends on whether Client Hints are available. Always `await` the call or handle it as a Promise.
+
+```typescript
+import { UAParser } from 'ua-parser-js';
+import type { IResult } from 'ua-parser-js';
+
+async function getEnhancedResult(): Promise<IResult> {
+  const result = await UAParser().withClientHints();
+  return result;
+}
+```
+
+### Typed extensions
+
+```typescript
+import { UAParser } from 'ua-parser-js';
+import type { UAParserExt } from 'ua-parser-js';
+import { Crawlers } from 'ua-parser-js/extensions';
+
+// Crawlers satisfies UAParserExt
+const result = UAParser(ua, [Crawlers] as UAParserExt[]);
+```
+
+## Using enums for type-safe comparisons
+
+The `ua-parser-js/enums` submodule exports constant objects for every enumerable property. Using these removes the need for raw string literals in comparisons.
+
+```typescript
+import { BrowserType, CPUArch, DeviceType, EngineName } from 'ua-parser-js/enums';
+
+const result = new UAParser(ua).getResult();
+
+// Device type
+if (result.device.type === DeviceType.MOBILE) {
+  console.log('Mobile device');
+}
+
+// Browser type
+if (result.browser.type === BrowserType.CRAWLER) {
+  console.log('Crawler detected');
+}
+
+// Engine
+if (result.engine.name === EngineName.BLINK) {
+  console.log('Blink-based browser');
+}
+
+// CPU architecture
+if (result.cpu.architecture === CPUArch.ARM_64) {
+  console.log('ARM64 CPU');
+}
+```
+
+Available enum exports from `ua-parser-js/enums`:
+
+| Export | Covers |
+|--------|--------|
+| `BrowserName` | All detected browser names |
+| `BrowserType` | `crawler`, `cli`, `email`, `fetcher`, `inapp`, `library`, `mediaplayer` |
+| `CPUArch` | CPU architecture identifiers |
+| `DeviceType` | `console`, `embedded`, `mobile`, `smarttv`, `tablet`, `wearable`, `xr` |
+| `DeviceVendor` | All detected device vendors |
+| `EngineName` | All detected engine names |
+| `OSName` | All detected OS names |
+| `Extension` | Constants for the extensions submodule |
+
+<Tip>
+Prefer enum values over hard-coded strings. They are refactor-safe and provide autocompletion in editors.
+</Tip>

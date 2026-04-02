@@ -1,0 +1,77 @@
+---
+title: "Introduction"
+description: "UAParser.js is the most comprehensive JavaScript library for detecting browser, OS, device, CPU, engine, bots, and AI crawlers from User-Agent strings and Client Hints data."
+---
+
+UAParser.js parses User-Agent strings and Client Hints headers to identify the browser, operating system, device, CPU architecture, and rendering engine of a visitor. It runs in both the browser and Node.js, and ships with dedicated submodules for bot detection, browser detection, and device detection.
+
+## What UAParser.js detects
+
+<CardGroup cols={3}>
+  <Card title="Browser" icon="globe">
+    Name, version, major version, and type — including in-app browsers, fetchers, and crawlers.
+  </Card>
+  <Card title="Operating system" icon="desktop">
+    Name and version across Windows, macOS, Linux, iOS, Android, Chrome OS, and dozens more.
+  </Card>
+  <Card title="Device" icon="mobile">
+    Type (mobile, tablet, console, smarttv, wearable, XR, embedded), vendor, and model name.
+  </Card>
+  <Card title="CPU" icon="microchip">
+    Architecture: amd64, ia32, arm, arm64, armhf, sparc, and more.
+  </Card>
+  <Card title="Rendering engine" icon="gear">
+    Engine name and version: Blink, Gecko, WebKit, Trident, EdgeHTML, and others.
+  </Card>
+  <Card title="Bots & AI crawlers" icon="robot">
+    Bots, AI assistants, AI crawlers, fetchers, CLI tools, media players, and more via submodules.
+  </Card>
+</CardGroup>
+
+## Environment support
+
+UAParser.js works in any JavaScript environment:
+
+- **Browser** — the `browser` field in `package.json` resolves to `dist/ua-parser.pack.js`, a self-contained UMD bundle.
+- **Node.js** — all Node.js versions are supported (`"engines": { "node": "*" }`).
+- **CommonJS and ESM** — both `require()` and `import` are supported.
+- **TypeScript** — type definitions ship with the package.
+
+## Submodules
+
+The package exposes several submodules alongside the core parser.
+
+| Submodule | Description |
+|---|---|
+| `ua-parser-js/enums` | Constants for `browser.name`, `browser.type`, `cpu.architecture`, `device.type`, `device.vendor`, `engine.name`, `os.name` |
+| `ua-parser-js/extensions` | Predefined extension sets: `Bots`, `Crawlers`, `CLIs`, `Emails`, `Fetchers`, `InApps`, `Libraries`, `Mediaplayers`, `Vehicles`, `ExtraDevices` |
+| `ua-parser-js/helpers` | Utility functions such as `isFrozenUA()` for detecting frozen/reduced User-Agent strings |
+| `ua-parser-js/bot-detection` | `isBot()`, `isAIAssistant()`, `isAICrawler()` |
+| `ua-parser-js/browser-detection` | `isChromeFamily()`, `isElectron()`, `isFromEU()`, `isStandalonePWA()` |
+| `ua-parser-js/device-detection` | `getDeviceVendor()`, `isAppleSilicon()` |
+
+<Info>
+Submodules are tree-shakeable. Import only the submodule you need and your bundler will exclude the rest.
+</Info>
+
+## Licensing
+
+UAParser.js v2 is dual-licensed.
+
+- **AGPL-3.0** — free for open-source use. If you distribute software that uses UAParser.js, your application must also be open source under a compatible license.
+- **PRO licenses** — commercial one-time-fee licenses (Personal, Business, Enterprise) for use in proprietary applications with no open-source obligations.
+
+<Warning>
+The AGPL-3.0 license is a copyleft license. If you use UAParser.js v2 in a commercial or proprietary product without a PRO license, your source code must be made publicly available. Purchase a PRO license at [uaparser.dev](https://uaparser.dev) to remove this requirement.
+</Warning>
+
+## Get started
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Parse your first user-agent string and get results in under a minute.
+  </Card>
+  <Card title="API reference" icon="code" href="/api/uaparser-class">
+    Full reference for the UAParser class, all methods, and return types.
+  </Card>
+</CardGroup>

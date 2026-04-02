@@ -1,0 +1,243 @@
+---
+title: 'Device Types & Vendors'
+description: 'Complete reference for device type classification and recognized device vendors in UAParser.js.'
+---
+
+UAParser.js identifies two aspects of a device: its **type** (form factor) and its **vendor** (manufacturer). These are returned by `getDevice()` as the `.type` and `.vendor` properties respectively.
+
+## Import
+
+```javascript
+import { DeviceType, DeviceVendor } from 'ua-parser-js/enums';
+```
+
+## Usage examples
+
+```javascript
+import UAParser from 'ua-parser-js';
+import { DeviceType, DeviceVendor } from 'ua-parser-js/enums';
+
+const result = new UAParser().getResult();
+
+// Check device type using enum constant
+if (result.device.type === DeviceType.MOBILE) {
+  console.log('Mobile device detected');
+}
+
+// Or use the .is() helper
+if (result.device.is('mobile')) {
+  console.log('Mobile device detected');
+}
+
+// Check device vendor
+if (result.device.vendor === DeviceVendor.APPLE) {
+  console.log('Apple device detected');
+}
+```
+
+---
+
+## DeviceType
+
+The `DeviceType` enum defines the 7 recognized device form factors.
+
+| Constant | Value | Description |
+|---|---|---|
+| `DeviceType.CONSOLE` | `"console"` | Gaming consoles (PlayStation, Xbox, Nintendo, etc.) |
+| `DeviceType.EMBEDDED` | `"embedded"` | Embedded systems and IoT devices |
+| `DeviceType.MOBILE` | `"mobile"` | Mobile phones and smartphones |
+| `DeviceType.SMARTTV` | `"smarttv"` | Smart TVs and set-top boxes |
+| `DeviceType.TABLET` | `"tablet"` | Tablets and large touchscreen devices |
+| `DeviceType.WEARABLE` | `"wearable"` | Smartwatches and wearable devices |
+| `DeviceType.XR` | `"xr"` | Extended reality headsets (VR/AR/MR) |
+
+<Note>
+Desktop and laptop computers are **not** assigned a device type. `getDevice().type` returns `undefined` for standard desktop/laptop user-agents. Only check for device type when you specifically need to identify non-desktop form factors.
+</Note>
+
+### Detecting desktop vs. mobile
+
+```javascript
+import { DeviceType } from 'ua-parser-js/enums';
+
+const { device } = new UAParser().getResult();
+
+// Desktop: device.type is undefined
+const isDesktop = device.type === undefined;
+
+// Mobile phone
+const isMobile = device.type === DeviceType.MOBILE;
+
+// Any touch/portable device
+const isPortable = [DeviceType.MOBILE, DeviceType.TABLET].includes(device.type);
+
+// Any non-desktop
+const isNonDesktop = device.type !== undefined;
+```
+
+### Detecting smart TVs and consoles
+
+```javascript
+import { DeviceType } from 'ua-parser-js/enums';
+
+const { device } = new UAParser(userAgentString).getResult();
+
+if (device.type === DeviceType.SMARTTV) {
+  // Serve TV-optimized layout
+}
+
+if (device.type === DeviceType.CONSOLE) {
+  // Detected gaming console
+}
+
+if (device.type === DeviceType.XR) {
+  // Extended reality headset (Meta Quest, etc.)
+}
+```
+
+---
+
+## DeviceVendor
+
+The `DeviceVendor` enum lists all recognized device manufacturers.
+
+<AccordionGroup>
+
+  <Accordion title="Major smartphone makers">
+
+| Constant | Value |
+|---|---|
+| `DeviceVendor.APPLE` | `"Apple"` |
+| `DeviceVendor.SAMSUNG` | `"Samsung"` |
+| `DeviceVendor.GOOGLE` | `"Google"` |
+| `DeviceVendor.HUAWEI` | `"Huawei"` |
+| `DeviceVendor.MOTOROLA` | `"Motorola"` |
+| `DeviceVendor.NOKIA` | `"Nokia"` |
+| `DeviceVendor.HMD` | `"HMD"` |
+| `DeviceVendor.ONEPLUS` | `"OnePlus"` |
+| `DeviceVendor.OPPO` | `"OPPO"` |
+| `DeviceVendor.REALME` | `"Realme"` |
+| `DeviceVendor.VIVO` | `"Vivo"` |
+| `DeviceVendor.XIAOMI` | `"Xiaomi"` |
+| `DeviceVendor.NOTHING` | `"Nothing"` |
+| `DeviceVendor.HTC` | `"HTC"` |
+| `DeviceVendor.LG` | `"LG"` |
+| `DeviceVendor.SONY` | `"Sony"` |
+| `DeviceVendor.BLACKBERRY` | `"BlackBerry"` |
+| `DeviceVendor.ESSENTIAL` | `"Essential"` |
+| `DeviceVendor.FAIRPHONE` | `"Fairphone"` |
+| `DeviceVendor.MEIZU` | `"Meizu"` |
+
+  </Accordion>
+
+  <Accordion title="PC & laptop makers">
+
+| Constant | Value |
+|---|---|
+| `DeviceVendor.ACER` | `"Acer"` |
+| `DeviceVendor.ASUS` | `"ASUS"` |
+| `DeviceVendor.DELL` | `"Dell"` |
+| `DeviceVendor.HP` | `"HP"` |
+| `DeviceVendor.LENOVO` | `"Lenovo"` |
+| `DeviceVendor.MICROSOFT` | `"Microsoft"` |
+| `DeviceVendor.PANASONIC` | `"Panasonic"` |
+| `DeviceVendor.SHARP` | `"Sharp"` |
+| `DeviceVendor.LOGITECH` | `"Logitech"` |
+
+  </Accordion>
+
+  <Accordion title="Gaming & console makers">
+
+| Constant | Value |
+|---|---|
+| `DeviceVendor.NINTENDO` | `"Nintendo"` |
+| `DeviceVendor.NVIDIA` | `"Nvidia"` |
+| `DeviceVendor.OUYA` | `"Ouya"` |
+| `DeviceVendor.VALVE` | `"Valve"` |
+| `DeviceVendor.XBOX` | `"Xbox"` |
+| `DeviceVendor.ANBERNIC` | `"Anbernic"` |
+| `DeviceVendor.RETROID` | `"Retroid"` |
+
+  </Accordion>
+
+  <Accordion title="Smart TV & streaming makers">
+
+| Constant | Value |
+|---|---|
+| `DeviceVendor.AMAZON` | `"Amazon"` |
+| `DeviceVendor.HISENSE` | `"Hisense"` |
+| `DeviceVendor.PHILIPS` | `"Philips"` |
+| `DeviceVendor.ROKU` | `"Roku"` |
+| `DeviceVendor.TCL` | `"TCL"` |
+| `DeviceVendor.TECHNISAT` | `"TechniSAT"` |
+| `DeviceVendor.VIZIO` | `"Vizio"` |
+
+  </Accordion>
+
+  <Accordion title="XR & wearable makers">
+
+| Constant | Value |
+|---|---|
+| `DeviceVendor.FACEBOOK` | `"Facebook"` |
+| `DeviceVendor.PEBBLE` | `"Pebble"` |
+| `DeviceVendor.PICO` | `"Pico"` |
+
+  </Accordion>
+
+  <Accordion title="Budget & regional phone makers">
+
+| Constant | Value |
+|---|---|
+| `DeviceVendor.ADVAN` | `"Advan"` |
+| `DeviceVendor.ALCATEL` | `"Alcatel"` |
+| `DeviceVendor.ARCHOS` | `"Archos"` |
+| `DeviceVendor.BLU` | `"BLU"` |
+| `DeviceVendor.CAT` | `"Cat"` |
+| `DeviceVendor.ENERGIZER` | `"Energizer"` |
+| `DeviceVendor.GEEKSPHONE` | `"GeeksPhone"` |
+| `DeviceVendor.IMO` | `"IMO"` |
+| `DeviceVendor.INFINIX` | `"Infinix"` |
+| `DeviceVendor.ITEL` | `"itel"` |
+| `DeviceVendor.JOLLA` | `"Jolla"` |
+| `DeviceVendor.KOBO` | `"Kobo"` |
+| `DeviceVendor.LAVA` | `"Lava"` |
+| `DeviceVendor.MICROMAX` | `"Micromax"` |
+| `DeviceVendor.NEXIAN` | `"Nexian"` |
+| `DeviceVendor.PALM` | `"Palm"` |
+| `DeviceVendor.POLYTRON` | `"Polytron"` |
+| `DeviceVendor.RIM` | `"RIM"` |
+| `DeviceVendor.SIEMENS` | `"Siemens"` |
+| `DeviceVendor.SMARTFREN` | `"Smartfren"` |
+| `DeviceVendor.TECNO` | `"TECNO"` |
+| `DeviceVendor.ULEFONE` | `"Ulefone"` |
+| `DeviceVendor.WIKO` | `"Wiko"` |
+| `DeviceVendor.ZEBRA` | `"Zebra"` |
+| `DeviceVendor.ZTE` | `"ZTE"` |
+
+  </Accordion>
+
+  <Accordion title="Carrier & telecom brands">
+
+| Constant | Value |
+|---|---|
+| `DeviceVendor.ATT` | `"AT&T"` |
+| `DeviceVendor.SPRINT` | `"Sprint"` |
+| `DeviceVendor.VODAFONE` | `"Vodafone"` |
+
+  </Accordion>
+
+  <Accordion title="Other & embedded device makers">
+
+| Constant | Value |
+|---|---|
+| `DeviceVendor.BENQ` | `"BenQ"` |
+| `DeviceVendor.GENERIC` | `"Generic"` |
+| `DeviceVendor.TESLA` | `"Tesla"` |
+
+  </Accordion>
+
+</AccordionGroup>
+
+<Info>
+The `Extension.DeviceVendor.Vehicle` sub-enum (importable from `ua-parser-js/extensions`) adds vehicle manufacturers: `BMW`, `BYD`, `Jeep`, `Rivian`, `Tesla`, and `Volvo`.
+</Info>

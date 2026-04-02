@@ -1,0 +1,346 @@
+---
+title: 'Browser Names'
+description: 'Complete reference for all recognized browser names and types returned by UAParser.js.'
+---
+
+The `BrowserName` enum contains every browser name that UAParser.js can recognize. When you call `getBrowser()`, the returned `.name` property will be one of these string values — or `undefined` if the browser is unrecognized.
+
+`BrowserType` classifies certain user-agents into functional categories (crawlers, email clients, in-app browsers, etc.) rather than by product name.
+
+## Import
+
+```javascript
+import { BrowserName, BrowserType } from 'ua-parser-js/enums';
+```
+
+## Usage examples
+
+```javascript
+import UAParser from 'ua-parser-js';
+import { BrowserName, BrowserType } from 'ua-parser-js/enums';
+
+const result = new UAParser().getResult();
+
+// Compare using the enum constant
+if (result.browser.name === BrowserName.CHROME) {
+  console.log('Chrome detected');
+}
+
+// Or use the .is() helper with the string value
+if (result.browser.is('Chrome')) {
+  console.log('Chrome detected');
+}
+
+// Check browser type
+if (result.browser.type === BrowserType.CRAWLER) {
+  console.log('Request is from a crawler');
+}
+```
+
+---
+
+## BrowserType
+
+The `BrowserType` enum classifies user-agents into functional categories. These are returned in `getBrowser().type`.
+
+| Constant | Value |
+|---|---|
+| `BrowserType.CRAWLER` | `"crawler"` |
+| `BrowserType.CLI` | `"cli"` |
+| `BrowserType.EMAIL` | `"email"` |
+| `BrowserType.FETCHER` | `"fetcher"` |
+| `BrowserType.INAPP` | `"inapp"` |
+| `BrowserType.MEDIAPLAYER` | `"mediaplayer"` |
+| `BrowserType.LIBRARY` | `"library"` |
+
+<Note>
+Regular web browsers (Chrome, Firefox, Safari, etc.) do not have a `type` value — `getBrowser().type` returns `undefined` for them. `BrowserType` values are reserved for automated and non-browser agents.
+</Note>
+
+```javascript
+import { BrowserType } from 'ua-parser-js/enums';
+
+const result = new UAParser(userAgentString).getResult();
+
+if (result.browser.type === BrowserType.CRAWLER) {
+  // Handle search engine bots and web crawlers
+}
+
+if (result.browser.type === BrowserType.INAPP) {
+  // Handle in-app browser (e.g. Facebook, Instagram, TikTok)
+}
+```
+
+---
+
+## BrowserName
+
+All values are from the `BrowserName` enum. Each row shows the constant and the string value it maps to.
+
+<AccordionGroup>
+
+  <Accordion title="Major browsers">
+
+| Constant | Value |
+|---|---|
+| `BrowserName.CHROME` | `"Chrome"` |
+| `BrowserName.CHROMIUM` | `"Chromium"` |
+| `BrowserName.EDGE` | `"Edge"` |
+| `BrowserName.FIREFOX` | `"Firefox"` |
+| `BrowserName.IE` | `"IE"` |
+| `BrowserName.SAFARI` | `"Safari"` |
+| `BrowserName.OPERA` | `"Opera"` |
+| `BrowserName.OPERA_GX` | `"Opera GX"` |
+| `BrowserName.VIVALDI` | `"Vivaldi"` |
+| `BrowserName.BRAVE` | `"Brave"` |
+| `BrowserName.YANDEX` | `"Yandex"` |
+
+  </Accordion>
+
+  <Accordion title="Mobile browsers">
+
+| Constant | Value |
+|---|---|
+| `BrowserName.CHROME_MOBILE` | `"Mobile Chrome"` |
+| `BrowserName.SAFARI_MOBILE` | `"Mobile Safari"` |
+| `BrowserName.FIREFOX_MOBILE` | `"Mobile Firefox"` |
+| `BrowserName.SAMSUNG` | `"Samsung Internet"` |
+| `BrowserName.ANDROID` | `"Android Browser"` |
+| `BrowserName.UC` | `"UCBrowser"` |
+| `BrowserName.OPERA_MINI` | `"Opera Mini"` |
+| `BrowserName.OPERA_MOBI` | `"Opera Mobi"` |
+| `BrowserName.OPERA_TOUCH` | `"Opera Touch"` |
+| `BrowserName.OPERA_TABLET` | `"Opera Tablet"` |
+| `BrowserName.PUFFIN` | `"Puffin"` |
+| `BrowserName.DOLPHIN` | `"Dolphin"` |
+| `BrowserName.BOLT` | `"Bolt"` |
+| `BrowserName.DUCKDUCKGO` | `"DuckDuckGo"` |
+| `BrowserName.FIREFOX_FOCUS` | `"Firefox Focus"` |
+| `BrowserName.KLAR` | `"Klar"` |
+| `BrowserName.MAEMO` | `"Maemo Browser"` |
+| `BrowserName.MINIMO` | `"Minimo"` |
+| `BrowserName.NETFRONT` | `"NetFront"` |
+| `BrowserName.NOKIA` | `"Nokia Browser"` |
+| `BrowserName.OBIGO` | `"Obigo"` |
+| `BrowserName.OVI` | `"OviBrowser"` |
+| `BrowserName.POLARIS` | `"Polaris"` |
+| `BrowserName.SKYFIRE` | `"Skyfire"` |
+| `BrowserName.UP` | `"UP.Browser"` |
+
+  </Accordion>
+
+  <Accordion title="Privacy & security browsers">
+
+| Constant | Value |
+|---|---|
+| `BrowserName.AVAST` | `"Avast Secure Browser"` |
+| `BrowserName.AVG` | `"AVG Secure Browser"` |
+| `BrowserName.AVIRA` | `"Avira Secure Browser"` |
+| `BrowserName.NORTON` | `"Norton Private Browser"` |
+| `BrowserName.BRAVE` | `"Brave"` |
+| `BrowserName.LIBREWOLF` | `"LibreWolf"` |
+| `BrowserName.IRIDIUM` | `"Iridium"` |
+| `BrowserName.DRAGON` | `"Dragon"` |
+| `BrowserName.IRON` | `"Iron"` |
+| `BrowserName.WATERFOX` | `"Waterfox"` |
+| `BrowserName.DUCKDUCKGO` | `"DuckDuckGo"` |
+
+  </Accordion>
+
+  <Accordion title="Firefox-based browsers">
+
+| Constant | Value |
+|---|---|
+| `BrowserName.FIREFOX` | `"Firefox"` |
+| `BrowserName.FIREFOX_FOCUS` | `"Firefox Focus"` |
+| `BrowserName.FIREFOX_MOBILE` | `"Mobile Firefox"` |
+| `BrowserName.FIREFOX_REALITY` | `"Firefox Reality"` |
+| `BrowserName.FENNEC` | `"Fennec"` |
+| `BrowserName.FIREBIRD` | `"Firebird"` |
+| `BrowserName.PHOENIX` | `"Phoenix"` |
+| `BrowserName.BASILISK` | `"Basilisk"` |
+| `BrowserName.CAMINO` | `"Camino"` |
+| `BrowserName.CHIMERA` | `"Chimera"` |
+| `BrowserName.FLOCK` | `"Flock"` |
+| `BrowserName.ICEAPE` | `"IceApe"` |
+| `BrowserName.ICECAT` | `"IceCat"` |
+| `BrowserName.ICEDRAGON` | `"IceDragon"` |
+| `BrowserName.ICEWEASEL` | `"IceWeasel"` |
+| `BrowserName.LIBREWOLF` | `"LibreWolf"` |
+| `BrowserName.PALEMOON` | `"PaleMoon"` |
+| `BrowserName.SEAMONKEY` | `"SeaMonkey"` |
+| `BrowserName.SWIFTFOX` | `"Swiftfox"` |
+| `BrowserName.WATERFOX` | `"Waterfox"` |
+| `BrowserName.WOLVIC` | `"Wolvic"` |
+
+  </Accordion>
+
+  <Accordion title="Asian market browsers">
+
+| Constant | Value |
+|---|---|
+| `BrowserName['115']` | `"115"` |
+| `BrowserName['2345']` | `"2345"` |
+| `BrowserName['360']` | `"360"` |
+| `BrowserName.ALIPAY` | `"Alipay"` |
+| `BrowserName.BAIDU` | `"Baidu Browser"` |
+| `BrowserName.COC_COC` | `"Coc Coc"` |
+| `BrowserName.DAUM` | `"Daum"` |
+| `BrowserName.GO` | `"GoBrowser"` |
+| `BrowserName.HEYTAP` | `"HeyTap"` |
+| `BrowserName.HIBROWSER` | `"HiBrowser"` |
+| `BrowserName.HONOR` | `"Honor"` |
+| `BrowserName.HUAWEI` | `"Huawei Browser"` |
+| `BrowserName.KAKAO` | `"KakaoTalk"` |
+| `BrowserName.LENOVO` | `"Smart Lenovo Browser"` |
+| `BrowserName.LG` | `"LG Browser"` |
+| `BrowserName.LIEBAO` | `"LBBROWSER"` |
+| `BrowserName.LINE` | `"Line"` |
+| `BrowserName.MAXTHON` | `"Maxthon"` |
+| `BrowserName.MIUI` | `"MIUI Browser"` |
+| `BrowserName.NAVER` | `"Naver"` |
+| `BrowserName.QQ` | `"QQBrowser"` |
+| `BrowserName.QQ_LITE` | `"QQBrowserLite"` |
+| `BrowserName.QUARK` | `"Quark"` |
+| `BrowserName.SOGOU_EXPLORER` | `"Sogou Explorer"` |
+| `BrowserName.SOGOU_MOBILE` | `"Sogou Mobile"` |
+| `BrowserName.TIZEN` | `"Tizen Browser"` |
+| `BrowserName.UC` | `"UCBrowser"` |
+| `BrowserName.VIVO` | `"Vivo Browser"` |
+| `BrowserName.WECHAT` | `"WeChat"` |
+| `BrowserName.WEIBO` | `"Weibo"` |
+| `BrowserName.WHALE` | `"Whale"` |
+| `BrowserName.ZALO` | `"Zalo"` |
+
+  </Accordion>
+
+  <Accordion title="Social & in-app browsers">
+
+| Constant | Value |
+|---|---|
+| `BrowserName.FACEBOOK` | `"Facebook"` |
+| `BrowserName.INSTAGRAM` | `"Instagram"` |
+| `BrowserName.LINE` | `"Line"` |
+| `BrowserName.LINKEDIN` | `"LinkedIn"` |
+| `BrowserName.SNAPCHAT` | `"Snapchat"` |
+| `BrowserName.TIKTOK` | `"TikTok"` |
+| `BrowserName.TWITTER` | `"Twitter"` |
+| `BrowserName.WECHAT` | `"WeChat"` |
+| `BrowserName.WEIBO` | `"Weibo"` |
+| `BrowserName.ZALO` | `"Zalo"` |
+| `BrowserName.KLARNA` | `"Klarna"` |
+
+  </Accordion>
+
+  <Accordion title="Chromium-based browsers">
+
+| Constant | Value |
+|---|---|
+| `BrowserName.CHROME` | `"Chrome"` |
+| `BrowserName.CHROME_HEADLESS` | `"Chrome Headless"` |
+| `BrowserName.CHROME_WEBVIEW` | `"Chrome WebView"` |
+| `BrowserName.CHROMIUM` | `"Chromium"` |
+| `BrowserName.EDGE` | `"Edge"` |
+| `BrowserName.EDGE_WEBVIEW` | `"Edge WebView"` |
+| `BrowserName.EDGE_WEBVIEW2` | `"Edge WebView2"` |
+| `BrowserName.COBALT` | `"Cobalt"` |
+| `BrowserName.ECOSIA` | `"Ecosia"` |
+| `BrowserName.FALKON` | `"Falkon"` |
+| `BrowserName.HELIO` | `"Helio"` |
+| `BrowserName.OCULUS` | `"Oculus Browser"` |
+| `BrowserName.OPERA` | `"Opera"` |
+| `BrowserName.OPERA_GX` | `"Opera GX"` |
+| `BrowserName.OPERA_NEON` | `"Opera Neon"` |
+| `BrowserName.OPERA_COAST` | `"Opera Coast"` |
+| `BrowserName.QWANT` | `"Qwant"` |
+| `BrowserName.ROCKMELT` | `"Rockmelt"` |
+| `BrowserName.SILK` | `"Silk"` |
+| `BrowserName.SLEIPNIR` | `"Sleipnir"` |
+| `BrowserName.SLIMBOAT` | `"SlimBoat"` |
+| `BrowserName.SLIMBROWSER` | `"SlimBrowser"` |
+| `BrowserName.SLIMJET` | `"Slimjet"` |
+| `BrowserName.VIVALDI` | `"Vivaldi"` |
+| `BrowserName.YANDEX` | `"Yandex"` |
+
+  </Accordion>
+
+  <Accordion title="Embedded & device browsers">
+
+| Constant | Value |
+|---|---|
+| `BrowserName.KINDLE` | `"Kindle"` |
+| `BrowserName.OCULUS` | `"Oculus Browser"` |
+| `BrowserName.PICOBROWSER` | `"Pico Browser"` |
+| `BrowserName.SAILFISH` | `"Sailfish Browser"` |
+| `BrowserName.SAMSUNG` | `"Samsung Internet"` |
+| `BrowserName.STEAM` | `"Steam"` |
+| `BrowserName.TESLA` | `"Tesla"` |
+| `BrowserName.TIZEN` | `"Tizen Browser"` |
+| `BrowserName.COBALT` | `"Cobalt"` |
+
+  </Accordion>
+
+  <Accordion title="Alternate & legacy browsers">
+
+| Constant | Value |
+|---|---|
+| `BrowserName.ALOHA` | `"Aloha"` |
+| `BrowserName.AMAYA` | `"Amaya"` |
+| `BrowserName.ARORA` | `"Arora"` |
+| `BrowserName.ATLAS` | `"Atlas"` |
+| `BrowserName.AVANT` | `"Avant"` |
+| `BrowserName.BLAZER` | `"Blazer"` |
+| `BrowserName.BOWSER` | `"Bowser"` |
+| `BrowserName.CONKEROR` | `"Conkeror"` |
+| `BrowserName.DILLO` | `"Dillo"` |
+| `BrowserName.DOOBLE` | `"Dooble"` |
+| `BrowserName.DORIS` | `"Doris"` |
+| `BrowserName.EPIPHANY` | `"Epiphany"` |
+| `BrowserName.FLOW` | `"Flow"` |
+| `BrowserName.GOOGLE_SEARCH` | `"GSA"` |
+| `BrowserName.ICAB` | `"iCab"` |
+| `BrowserName.ICE` | `"ICE Browser"` |
+| `BrowserName.JASMINE` | `"Jasmine"` |
+| `BrowserName.KHTML` | `"KHTML"` |
+| `BrowserName.K_MELEON` | `"K-Meleon"` |
+| `BrowserName.KONQUEROR` | `"Konqueror"` |
+| `BrowserName.LADYBIRD` | `"Ladybird"` |
+| `BrowserName.LIGHTHOUSE` | `"Lighthouse"` |
+| `BrowserName.LINKS` | `"Links"` |
+| `BrowserName.LUAKIT` | `"Luakit"` |
+| `BrowserName.LUNASCAPE` | `"Lunascape"` |
+| `BrowserName.LYNX` | `"Lynx"` |
+| `BrowserName.MIDORI` | `"Midori"` |
+| `BrowserName.MOSAIC` | `"Mosaic"` |
+| `BrowserName.MOZILLA` | `"Mozilla"` |
+| `BrowserName.NETSCAPE` | `"Netscape"` |
+| `BrowserName.NETSURF` | `"Netsurf"` |
+| `BrowserName.OMNIWEB` | `"OmniWeb"` |
+| `BrowserName.OTTER` | `"Otter"` |
+| `BrowserName.PHANTOMJS` | `"PhantomJS"` |
+| `BrowserName.QUPZILLA` | `"QupZilla"` |
+| `BrowserName.QUTEBROWSER` | `"qutebrowser"` |
+| `BrowserName.REKONQ` | `"rekonq"` |
+| `BrowserName.SURF` | `"Surf"` |
+| `BrowserName.W3M` | `"w3m"` |
+| `BrowserName.WEBKIT` | `"WebKit"` |
+
+  </Accordion>
+
+  <Accordion title="Bing & Microsoft browsers">
+
+| Constant | Value |
+|---|---|
+| `BrowserName.BING` | `"Bing"` |
+| `BrowserName.EDGE` | `"Edge"` |
+| `BrowserName.EDGE_WEBVIEW` | `"Edge WebView"` |
+| `BrowserName.EDGE_WEBVIEW2` | `"Edge WebView2"` |
+| `BrowserName.IE` | `"IE"` |
+
+  </Accordion>
+
+</AccordionGroup>
+
+<Tip>
+For automated agents (crawlers, fetchers, email clients, and HTTP libraries), UAParser.js uses the `BrowserType` enum. Individual bot names are available in the `Extension.BrowserName` sub-enums, importable from `ua-parser-js/extensions`.
+</Tip>

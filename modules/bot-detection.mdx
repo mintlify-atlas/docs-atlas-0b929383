@@ -1,0 +1,149 @@
+---
+title: "Bot Detection"
+description: "Detect bots, AI crawlers, and AI assistants using the ua-parser-js/bot-detection submodule."
+---
+
+The `ua-parser-js/bot-detection` submodule provides dedicated functions for identifying automated agents in your traffic — including traditional bots, AI-powered crawlers, and AI assistant requests.
+
+## Installation
+
+The bot-detection submodule is included with the main `ua-parser-js` package. No additional install needed.
+
+```bash
+npm install ua-parser-js
+```
+
+## Functions
+
+### `isBot(resultOrUA)`
+
+Returns `true` if the user-agent is any kind of bot (crawler, fetcher, CLI tool, library, etc.).
+
+<ParamField path="resultOrUA" type="IResult | string" required>
+  Either a parsed `IResult` object from `UAParser`, or a raw user-agent string.
+</ParamField>
+
+**Returns:** `boolean`
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { isBot } from 'ua-parser-js/bot-detection';
+
+// Pass a raw UA string
+const ua = req.headers['user-agent'];
+if (isBot(ua)) {
+  console.log('Bot detected');
+}
+
+// Or pass a parsed result
+const result = UAParser(ua);
+if (isBot(result)) {
+  console.log('Bot detected');
+}
+```
+
+---
+
+### `isAICrawler(resultOrUA)`
+
+Returns `true` if the user-agent belongs to an AI web crawler (e.g., GPTBot, ClaudeBot, Googlebot-Extended, PerplexityBot, etc.).
+
+<ParamField path="resultOrUA" type="IResult | string" required>
+  Either a parsed `IResult` object from `UAParser`, or a raw user-agent string.
+</ParamField>
+
+**Returns:** `boolean`
+
+```javascript
+import { isAICrawler } from 'ua-parser-js/bot-detection';
+
+if (isAICrawler(req.headers['user-agent'])) {
+  // Block or allow AI crawler access
+  res.status(403).send('AI crawling not permitted');
+}
+```
+
+---
+
+### `isAIAssistant(resultOrUA)`
+
+Returns `true` if the user-agent is an AI assistant fetcher — requests made on behalf of a user interacting with an AI product (e.g., ChatGPT-User, Claude-User, Perplexity-User).
+
+<ParamField path="resultOrUA" type="IResult | string" required>
+  Either a parsed `IResult` object from `UAParser`, or a raw user-agent string.
+</ParamField>
+
+**Returns:** `boolean`
+
+```javascript
+import { isAIAssistant } from 'ua-parser-js/bot-detection';
+
+if (isAIAssistant(req.headers['user-agent'])) {
+  // Serve AI-friendly content
+}
+```
+
+<Note>
+  `isAIAssistant` detects requests from AI tools that fetch content *on behalf of* a user (like when ChatGPT browses a URL). This is different from `isAICrawler`, which detects automated indexing bots.
+</Note>
+
+## Extended bot detection with extensions
+
+By default, UAParser detects a broad range of bots. For more comprehensive coverage, combine with the `Bots`, `Crawlers`, and `Fetchers` extensions:
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { isBot, isAICrawler } from 'ua-parser-js/bot-detection';
+import { Bots, Crawlers, Fetchers } from 'ua-parser-js/extensions';
+
+function handleRequest(req, res) {
+  const ua = req.headers['user-agent'];
+  const result = UAParser(ua, [Bots, Crawlers, Fetchers]);
+
+  if (isAICrawler(result)) {
+    // Respond to AI crawlers specifically
+    return res.json({ robots: 'noai' });
+  }
+
+  if (isBot(result)) {
+    // General bot handling
+    return res.status(200).send(renderBotFriendlyPage());
+  }
+
+  // Regular user
+  return res.send(renderFullPage());
+}
+```
+
+## Express middleware example
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { isBot } from 'ua-parser-js/bot-detection';
+import { Bots, Crawlers } from 'ua-parser-js/extensions';
+
+function botDetectionMiddleware(req, res, next) {
+  const result = UAParser(req.headers, [Bots, Crawlers]);
+  req.isBot = isBot(result);
+  req.parsedUA = result;
+  next();
+}
+
+app.use(botDetectionMiddleware);
+```
+
+## TypeScript
+
+```typescript
+import { UAParser, IResult } from 'ua-parser-js';
+import { isBot, isAICrawler, isAIAssistant } from 'ua-parser-js/bot-detection';
+
+function classifyRequest(ua: string): 'ai-crawler' | 'ai-assistant' | 'bot' | 'human' {
+  const result: IResult = UAParser(ua);
+
+  if (isAICrawler(result)) return 'ai-crawler';
+  if (isAIAssistant(result)) return 'ai-assistant';
+  if (isBot(result)) return 'bot';
+  return 'human';
+}
+```

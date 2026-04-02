@@ -1,0 +1,214 @@
+---
+title: 'Browser usage'
+description: 'Load UAParser.js in the browser via CDN, ESM, or npm, and leverage Client Hints for improved detection accuracy.'
+---
+
+UAParser.js works in all modern browsers without any dependencies. You can load it from a CDN, import it as an ES module, or bundle it with your build tool.
+
+## Loading via CDN
+
+Add the script tag before your own scripts. The bundled build exposes `UAParser` as a global variable.
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/ua-parser-js/dist/ua-parser.pack.js"></script>
+<script>
+  const result = UAParser();
+  console.log(result.browser.name);    // e.g. "Chrome"
+  console.log(result.os.name);         // e.g. "macOS"
+  console.log(result.device.type);     // e.g. "mobile" or undefined
+</script>
+```
+
+<Tip>
+Pin to a specific version in production to avoid unexpected updates:
+`https://cdn.jsdelivr.net/npm/ua-parser-js@2.0.9/dist/ua-parser.pack.js`
+</Tip>
+
+## ES module in the browser
+
+Use an inline `<script type="module">` tag to import directly from a CDN without a build step.
+
+```html
+<script type="module">
+  import { UAParser } from 'https://esm.run/ua-parser-js';
+
+  const result = UAParser();
+  console.log(result.browser.name);
+  console.log(result.os.name);
+</script>
+```
+
+## Bundled with npm
+
+If you are using a bundler such as Vite, webpack, or Rollup, install the package and import it normally.
+
+```bash
+npm install ua-parser-js
+```
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+const parser = new UAParser();
+const result = parser.getResult();
+
+console.log(result.browser.name);
+console.log(result.browser.version);
+```
+
+## Using `withClientHints()` for improved accuracy
+
+Modern browsers increasingly freeze or reduce their User-Agent strings. The [User-Agent Client Hints API](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/userAgentData) provides structured, accurate data about the browser and platform.
+
+Call `withClientHints()` in the browser to have UAParser.js read `navigator.userAgentData` automatically.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+async function detectBrowser() {
+  // withClientHints() reads navigator.userAgentData in the browser
+  const result = await UAParser().getResult().withClientHints();
+
+  console.log(result.browser.name);    // More accurate than UA string alone
+  console.log(result.os.version);      // Full OS version, not frozen
+  console.log(result.cpu.architecture); // e.g. "arm64" on Apple Silicon
+}
+
+detectBrowser();
+```
+
+<Note>
+`withClientHints()` is asynchronous and returns a `Promise`. Always `await` it or chain `.then()`.
+</Note>
+
+### Chaining `withClientHints()` on individual components
+
+You can also call `withClientHints()` on a specific result component rather than on the full result.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+async function detect() {
+  const parser = new UAParser();
+
+  // Refine only the browser result
+  const browser = await parser.getBrowser().withClientHints();
+  console.log(browser.name);
+
+  // Refine only the OS result
+  const os = await parser.getOS().withClientHints();
+  console.log(os.version);
+}
+```
+
+## Using `withFeatureCheck()` for feature-based refinement
+
+`withFeatureCheck()` probes the browser environment for actually available APIs and uses the results to refine the detection output — for example, distinguishing a tablet from a mobile device based on screen capabilities.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+async function detectDevice() {
+  const result = UAParser().getResult().withFeatureCheck();
+  console.log(result.device.type); // Refined using real feature detection
+}
+
+detectDevice();
+```
+
+### Chaining both methods
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+const result = await UAParser()
+  .getResult()
+  .withClientHints()
+  .then(r => r.withFeatureCheck());
+
+console.log(result.device.type);
+console.log(result.browser.name);
+```
+
+## Browser-only detection helpers
+
+The `ua-parser-js/browser-detection` submodule provides detection utilities that work only in browser environments because they inspect the runtime rather than parsing a UA string.
+
+```javascript
+import { isElectron, isFromEU, isStandalonePWA } from 'ua-parser-js/browser-detection';
+
+// Detect if the page is running inside an Electron window
+if (isElectron()) {
+  console.log('Running in Electron');
+}
+
+// Detect if the browser timezone is in an EU country
+if (isFromEU()) {
+  console.log('EU user — apply GDPR handling');
+}
+
+// Detect if the app was launched as a standalone PWA
+if (isStandalonePWA()) {
+  console.log('Running as installed PWA');
+}
+```
+
+| Function | Description |
+|----------|-------------|
+| `isElectron()` | Returns `true` when the page is running inside an Electron app |
+| `isFromEU()` | Returns `true` when the browser's timezone corresponds to an EU member state |
+| `isStandalonePWA()` | Returns `true` when the app is launched in standalone display mode (installed PWA) |
+
+<Warning>
+These functions inspect `window`, `navigator`, or the timezone. They are not suitable for server-side use — import them only in browser contexts or guard the import with an environment check.
+</Warning>
+
+## Checking whether a browser is Chrome-based
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { isChromeFamily } from 'ua-parser-js/browser-detection';
+
+const result = UAParser();
+
+if (isChromeFamily(result)) {
+  // Blink-based: Chrome, Edge, Brave, Opera (new), Vivaldi, Arc, etc.
+  console.log('Chrome-family browser');
+}
+
+// You can also pass a UA string directly
+if (isChromeFamily(navigator.userAgent)) {
+  console.log('Chrome-family browser');
+}
+```
+
+## Full example
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>UAParser.js browser example</title>
+</head>
+<body>
+  <script type="module">
+    import { UAParser } from 'https://esm.run/ua-parser-js';
+    import { isStandalonePWA } from 'https://esm.run/ua-parser-js/browser-detection';
+
+    async function main() {
+      const result = await UAParser().getResult().withClientHints();
+
+      document.body.innerHTML = `
+        <p>Browser: ${result.browser.name} ${result.browser.version}</p>
+        <p>OS: ${result.os.name} ${result.os.version}</p>
+        <p>Device: ${result.device.vendor ?? 'unknown'} ${result.device.model ?? ''}</p>
+        <p>Standalone PWA: ${isStandalonePWA()}</p>
+      `;
+    }
+
+    main();
+  </script>
+</body>
+</html>
+```

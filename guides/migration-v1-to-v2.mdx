@@ -1,0 +1,198 @@
+---
+title: 'Migrating from v1 to v2'
+description: 'Breaking changes, renamed values, and new features introduced in UAParser.js v2.'
+---
+
+UAParser.js v2 is a major release that brings ES module support, Client Hints integration, and a range of new detection capabilities. Several detection values were renamed for correctness and consistency. Review the sections below before upgrading.
+
+## Breaking changes
+
+### Browser detection on mobile devices
+
+Mobile browser names are now prefixed to distinguish them from their desktop counterparts.
+
+| v1 result | v2 result |
+|-----------|-----------|
+| `"Chrome"` | `"Mobile Chrome"` |
+| `"Firefox"` | `"Mobile Firefox"` |
+
+<CodeGroup>
+
+```javascript v1
+const parser = new UAParser(mobileChromeUA);
+parser.getBrowser().name; // "Chrome"
+```
+
+```javascript v2
+const parser = new UAParser(mobileChromeUA);
+parser.getBrowser().name; // "Mobile Chrome"
+```
+
+</CodeGroup>
+
+If your code compares `browser.name` directly against `"Chrome"` or `"Firefox"`, update those checks to account for the mobile variants, or use the new `is()` method.
+
+### OS detection
+
+Two OS names were corrected to match their official branding.
+
+| v1 result | v2 result |
+|-----------|-----------|
+| `"Mac OS"` | `"macOS"` |
+| `"Chromium OS"` | `"Chrome OS"` |
+
+<CodeGroup>
+
+```javascript v1
+parser.getOS().name; // "Mac OS"
+parser.getOS().name; // "Chromium OS"
+```
+
+```javascript v2
+parser.getOS().name; // "macOS"
+parser.getOS().name; // "Chrome OS"
+```
+
+</CodeGroup>
+
+### License change
+
+<Warning>
+The license changed from **MIT** (v1.x) to **AGPL-3.0-or-later** (v2.x). AGPL is a copyleft license that requires you to release the source code of any application that incorporates this library if you distribute or deploy it.
+
+If you need a permissive license for a commercial or proprietary product, a PRO commercial license is available at [uaparser.dev](https://uaparser.dev).
+</Warning>
+
+## What's new in v2
+
+### ES module support
+
+v2 ships a native ESM build. You can now import `UAParser` using standard `import` syntax with full TypeScript support bundled in.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+```
+
+### Custom and predefined extensions
+
+Extensions let you augment the default detection rules with your own regex patterns or the predefined sets shipped in the `ua-parser-js/extensions` submodule.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Crawlers, Bots } from 'ua-parser-js/extensions';
+
+// Use a predefined extension
+const result = UAParser(ua, [Crawlers]);
+
+// Or pass multiple extensions as a list
+const result2 = UAParser(ua, [Bots, Crawlers]);
+```
+
+### CLI processing
+
+Parse user-agent strings directly from the command line without writing any code.
+
+```bash
+# Parse a single user-agent string
+npx ua-parser-js "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)..."
+
+# Process a file of user-agent strings and write JSON output
+npx ua-parser-js --input-file=access.log --output-file=result.json
+```
+
+### `withClientHints()` for enhanced accuracy
+
+User-Agent strings are increasingly frozen or reduced by browsers. `withClientHints()` supplements UA parsing with the [User-Agent Client Hints API](https://developer.mozilla.org/en-US/docs/Web/API/User-Agent_Client_Hints_API) for more accurate results.
+
+```javascript
+// Browser environment — reads navigator.userAgentData automatically
+const result = await UAParser().getResult().withClientHints();
+
+// Server environment — pass request headers
+const result = UAParser(req.headers).getResult().withClientHints(req.headers);
+```
+
+### `withFeatureCheck()` for feature-based refinement
+
+`withFeatureCheck()` probes the browser environment for supported APIs and uses the results to refine detection. It is available in browser environments only.
+
+```javascript
+const result = UAParser().getResult().withFeatureCheck();
+console.log(result.device.type); // refined based on actual feature support
+```
+
+### `is()` for easy comparisons
+
+Every result object exposes an `is()` method for simple string comparisons instead of manual property access.
+
+```javascript
+const browser = new UAParser(ua).getBrowser();
+
+// Instead of: browser.name === 'Chrome' || browser.name === 'Mobile Chrome'
+browser.is('Chrome');        // true for desktop Chrome
+browser.is('Mobile Chrome'); // true for mobile Chrome
+```
+
+### `toString()` for readable output
+
+Every result object also has a `toString()` method that returns a human-readable string.
+
+```javascript
+const os = new UAParser(ua).getOS();
+console.log(os.toString()); // e.g. "macOS 14.4"
+
+const result = new UAParser(ua).getResult();
+console.log(result.toString()); // e.g. "Chrome 124 / Blink / macOS 14.4 / Apple"
+```
+
+### New `xr` device type
+
+AR and VR devices now have their own dedicated `device.type` value: `"xr"`. Previously these were lumped in with other device types.
+
+```javascript
+import { DeviceType } from 'ua-parser-js/enums';
+
+const device = new UAParser(questUA).getDevice();
+device.type === DeviceType.XR; // true
+```
+
+### New `browser.type` property
+
+`browser.type` identifies browsers that are not traditional web browsers, such as automated tools, email clients, and in-app webviews.
+
+| Value | Description |
+|-------|-------------|
+| `"crawler"` | Web crawler or search engine spider |
+| `"cli"` | Command-line HTTP tool (curl, wget, etc.) |
+| `"email"` | Email client |
+| `"fetcher"` | Link preview or metadata fetcher |
+| `"inapp"` | In-app browser or webview |
+| `"library"` | HTTP client library (axios, requests, etc.) |
+| `"mediaplayer"` | Media player application |
+
+```javascript
+import { BrowserType } from 'ua-parser-js/enums';
+
+const browser = new UAParser(slackUA).getBrowser();
+browser.type === BrowserType.INAPP; // true
+```
+
+### New submodules
+
+v2 ships several focused submodules that can be imported independently to keep bundle sizes small.
+
+| Submodule | Purpose |
+|-----------|---------|
+| `ua-parser-js/enums` | Constants for `browser.name`, `browser.type`, `cpu.architecture`, `device.type`, `device.vendor`, `engine.name`, `os.name` |
+| `ua-parser-js/extensions` | Predefined extension sets: `Bots`, `Crawlers`, `CLIs`, `Emails`, `ExtraDevices`, `Fetchers`, `InApps`, `Libraries`, `MediaPlayers`, `Vehicles` |
+| `ua-parser-js/helpers` | Utility: `isFrozenUA()` |
+| `ua-parser-js/bot-detection` | `isBot()`, `isAIAssistant()`, `isAICrawler()` |
+| `ua-parser-js/browser-detection` | `isChromeFamily()`, `isElectron()`, `isFromEU()`, `isStandalonePWA()` |
+| `ua-parser-js/device-detection` | `getDeviceVendor()`, `isAppleSilicon()` |
+
+```javascript
+import { isBot } from 'ua-parser-js/bot-detection';
+import { isChromeFamily } from 'ua-parser-js/browser-detection';
+import { BrowserType, DeviceType } from 'ua-parser-js/enums';
+import { Crawlers } from 'ua-parser-js/extensions';
+```

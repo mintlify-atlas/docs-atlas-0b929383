@@ -1,0 +1,426 @@
+---
+title: "Extensions"
+description: "Predefined regex maps that extend UAParser.js to detect special browser types such as bots, crawlers, CLI tools, email clients, in-app browsers, and more."
+---
+
+## Overview
+
+Extensions are predefined pattern sets (of type `UAParserExt`) that you pass to the `UAParser` constructor. They extend the parser's browser detection to identify user agents that are not regular browsers — such as bots, crawlers, email clients, CLI tools, HTTP libraries, and media players.
+
+## Import
+
+```javascript
+import {
+  Bots,
+  CLIs,
+  Crawlers,
+  Emails,
+  ExtraDevices,
+  Fetchers,
+  InApps,
+  Libraries,
+  MediaPlayers,
+  Vehicles,
+} from 'ua-parser-js/extensions';
+```
+
+## Usage
+
+Pass one or more extension objects to the `UAParser` constructor as an array. You can combine multiple extensions in a single instance.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Bots, Crawlers, Fetchers } from 'ua-parser-js/extensions';
+
+const parser = new UAParser([Bots, Crawlers, Fetchers]);
+const result = parser.getResult();
+
+console.log(result.browser.name); // e.g. 'Googlebot'
+console.log(result.browser.type); // e.g. 'crawler'
+```
+
+Use enum constants from `ua-parser-js/enums` alongside extensions for reliable type comparisons:
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Crawlers, Fetchers, Libraries } from 'ua-parser-js/extensions';
+import { BrowserType } from 'ua-parser-js/enums';
+
+const parser = new UAParser([Crawlers, Fetchers, Libraries]);
+const result = parser.getResult();
+
+if (result.browser.type === BrowserType.CRAWLER) {
+  // block or log crawler traffic
+}
+
+if (result.browser.type === BrowserType.LIBRARY) {
+  // handle programmatic HTTP client
+}
+```
+
+<Note>
+  Extensions only add recognition patterns — they do not remove existing ones. A parser with extensions still detects all standard browsers.
+</Note>
+
+---
+
+## Extensions reference
+
+### Bots
+
+**Type:** `UAParserExt`
+
+General-purpose extension that groups together all automated agent patterns. Use `Bots` when you want broad automated traffic detection without specifying a category.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Bots } from 'ua-parser-js/extensions';
+
+const parser = new UAParser(Bots);
+```
+
+---
+
+### CLIs
+
+**Type:** `UAParserExt`
+
+Detects command-line HTTP tools. Sets `browser.type` to `'cli'`.
+
+Recognized tools include:
+
+- `curl`
+- `Wget`
+- `HTTPie`
+- `ELinks`
+- `Lynx`
+- `PowerShell`
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { CLIs } from 'ua-parser-js/extensions';
+import { BrowserType } from 'ua-parser-js/enums';
+
+const parser = new UAParser(CLIs);
+const result = parser.getResult();
+
+if (result.browser.type === BrowserType.CLI) {
+  console.log(`CLI tool: ${result.browser.name}`); // e.g. 'curl'
+}
+```
+
+---
+
+### Crawlers
+
+**Type:** `UAParserExt`
+
+Detects web crawlers and search engine bots. Sets `browser.type` to `'crawler'`.
+
+<Accordion title="Recognized crawlers (representative sample)">
+
+| Constant key                    | Browser name value           |
+| ------------------------------- | ----------------------------|
+| `GOOGLE_BOT`                    | `Googlebot`                 |
+| `MICROSOFT_BINGBOT`             | `Bingbot`                   |
+| `BAIDU_SPIDER`                  | `Baiduspider`               |
+| `DUCKDUCKGO_BOT`                | `DuckDuckBot`               |
+| `YANDEX_BOT`                    | `YandexBot`                 |
+| `AHREFS_BOT`                    | `AhrefsBot`                 |
+| `SEMRUSH_BOT`                   | `SemrushBot`                |
+| `ANTHROPIC_CLAUDE_BOT`          | `ClaudeBot`                 |
+| `OPENAI_GPTBOT`                 | `GPTBot`                    |
+| `OPENAI_SEARCH_BOT`             | `OAI-SearchBot`             |
+| `DEEPSEEK_BOT`                  | `DeepSeekBot`               |
+| `PERPLEXITY_BOT`                | `PerplexityBot`             |
+| `COMMON_CRAWL_CCBOT`            | `CCBot`                     |
+| `BYTEDANCE_BYTESPIDER`          | `Bytespider`                |
+| `META_FACEBOOKBOT`              | `FacebookBot`               |
+| `LINKEDIN_BOT`                  | `LinkedInBot`               |
+| `APPLE_BOT`                     | `Applebot`                  |
+| `AMAZON_BOT`                    | `Amazonbot`                 |
+| `XAI_BOT`                       | `xAI-Bot`                   |
+| `GOOGLE_EXTENDED`               | `Google-Extended`           |
+
+</Accordion>
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Crawlers } from 'ua-parser-js/extensions';
+
+const parser = new UAParser(Crawlers);
+const result = parser.getResult();
+
+console.log(result.browser.name); // e.g. 'Googlebot'
+console.log(result.browser.type); // 'crawler'
+```
+
+---
+
+### Emails
+
+**Type:** `UAParserExt`
+
+Detects email client user agents. Sets `browser.type` to `'email'`.
+
+<Accordion title="Recognized email clients (representative sample)">
+
+| Constant key           | Browser name value        |
+| ---------------------- | ------------------------- |
+| `APPLE_MAIL`           | `Mail`                    |
+| `MICROSOFT_OUTLOOK`    | `Microsoft Outlook`       |
+| `THUNDERBIRD`          | `Thunderbird`             |
+| `SAMSUNG_EMAIL`        | `SamsungEmail`            |
+| `GMAIL` *(via Android)*| `Android`                 |
+| `PROTON_MAIL`          | `ProtonMail`              |
+| `SPARK_MAIL`           | `SparkDesktop`            |
+| `BLUEMAIL`             | `BlueMail`                |
+| `AIRMAIL`              | `Airmail`                 |
+| `K9_MAIL`              | `K-9 Mail`                |
+| `MAILSPRING`           | `Mailspring`              |
+| `YAHOO_MAIL`           | `Yahoo Mail`              |
+| `YAHOO_MAIL_IOS`       | `Yahoo Mail`              |
+| `ZOHO_MAIL`            | `ZohoMail-Desktop`        |
+
+</Accordion>
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Emails } from 'ua-parser-js/extensions';
+
+const parser = new UAParser(Emails);
+const result = parser.getResult();
+
+console.log(result.browser.name); // e.g. 'Microsoft Outlook'
+console.log(result.browser.type); // 'email'
+```
+
+---
+
+### ExtraDevices
+
+**Type:** `UAParserExt`
+
+Additional device patterns not included in the core parser. Use when you need broader device vendor and model detection.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { ExtraDevices } from 'ua-parser-js/extensions';
+
+const parser = new UAParser(ExtraDevices);
+```
+
+---
+
+### Fetchers
+
+**Type:** `UAParserExt`
+
+Detects URL fetchers, link preview bots, and monitoring services. Sets `browser.type` to `'fetcher'`.
+
+<Accordion title="Recognized fetchers (representative sample)">
+
+| Constant key                     | Browser name value           |
+| -------------------------------- | -----------------------------|
+| `DISCORD_BOT`                    | `Discordbot`                 |
+| `SLACK_BOT`                      | `Slackbot`                   |
+| `SLACK_BOT_LINKEXPANDING`        | `Slackbot-LinkExpanding`     |
+| `TELEGRAM_BOT`                   | `TelegramBot`                |
+| `META_WHATSAPP`                  | `WhatsApp`                   |
+| `X_TWITTERBOT`                   | `Twitterbot`                 |
+| `PINTEREST_BOT`                  | `Pinterestbot`               |
+| `GOOGLE_CHROME_LIGHTHOUSE`       | `Lighthouse`                 |
+| `GOOGLE_READ_ALOUD`              | `Google-Read-Aloud`          |
+| `MICROSOFT_BINGPREVIEW`          | `BingPreview`                |
+| `UPTIMEROBOT`                    | `UptimeRobot`                |
+| `BETTER_UPTIME_BOT`              | `Better Uptime Bot`          |
+| `IFRAMELY`                       | `Iframely`                   |
+| `BLUESKY`                        | `Bluesky`                    |
+| `OPENAI_CHATGPT_USER`            | `ChatGPT-User`               |
+| `PERPLEXITY_USER`                | `Perplexity-User`            |
+| `ANTHROPIC_CLAUDE_USER`          | `Claude-User`                |
+| `VERCEL_BOT`                     | `Vercelbot`                  |
+
+</Accordion>
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Fetchers } from 'ua-parser-js/extensions';
+import { BrowserType } from 'ua-parser-js/enums';
+
+const parser = new UAParser(Fetchers);
+const result = parser.getResult();
+
+if (result.browser.type === BrowserType.FETCHER) {
+  console.log(`Link preview service: ${result.browser.name}`);
+}
+```
+
+---
+
+### InApps
+
+**Type:** `UAParserExt`
+
+Detects in-app browsers embedded inside other applications. Sets `browser.type` to `'inapp'`.
+
+Recognized in-app browsers include:
+
+| Constant key   | Browser name value |
+| -------------- | ------------------ |
+| `TIKTOK_LITE`  | `TikTok Lite`      |
+| `DISCORD`      | `Discord`          |
+| `TEAMS`        | `Teams`            |
+| `SLACK`        | `Slack`            |
+| `NOTION`       | `Notion`           |
+| `FIGMA`        | `Figma`            |
+| `FLIPBOARD`    | `Flipboard`        |
+| `EVERNOTE`     | `Evernote`         |
+| `MATTERMOST`   | `Mattermost`       |
+| `POSTMAN`      | `Postman`          |
+| `ROCKETCHAT`   | `Rocket.Chat`      |
+| `RAMBOX`       | `Rambox`           |
+| `VSCODE`       | `VS Code`          |
+| `YAHOO_JAPAN`  | `Yahoo! Japan`     |
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { InApps } from 'ua-parser-js/extensions';
+import { BrowserType } from 'ua-parser-js/enums';
+
+const parser = new UAParser(InApps);
+const result = parser.getResult();
+
+if (result.browser.type === BrowserType.INAPP) {
+  console.log(`In-app browser: ${result.browser.name}`); // e.g. 'Discord'
+}
+```
+
+---
+
+### Libraries
+
+**Type:** `UAParserExt`
+
+Detects HTTP library clients used in server-side code. Sets `browser.type` to `'library'`.
+
+<Accordion title="Recognized libraries (representative sample)">
+
+| Constant key          | Browser name value   |
+| --------------------- | -------------------- |
+| `AXIOS`               | `axios`              |
+| `NODE_FETCH`          | `node-fetch`         |
+| `NODE_JS`             | `Node.js`            |
+| `PYTHON_REQUESTS`     | `python-requests`    |
+| `PYTHON_URLLIB`       | `python-urllib`      |
+| `PYTHON_URLLIB3`      | `python-urllib3`     |
+| `PYTHON_HTTPX`        | `python-httpx`       |
+| `OKHTTP`              | `OkHttp`             |
+| `GUZZLEHTTP`          | `GuzzleHttp`         |
+| `JAVA`                | `Java`               |
+| `JAVA_HTTPCLIENT`     | `Java-http-client`   |
+| `GO_HTTP_CLIENT`      | `go-http-client`     |
+| `BUN`                 | `Bun`                |
+| `DENO`                | `Deno`               |
+| `SCRAPY`              | `Scrapy`             |
+| `UNDICI`              | `undici`             |
+| `POSTMAN_RUNTIME`     | `PostmanRuntime`     |
+| `AIOHTTP`             | `aiohttp`            |
+| `LIBWWW_PERL`         | `libwww-perl`        |
+
+</Accordion>
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Libraries } from 'ua-parser-js/extensions';
+import { BrowserType } from 'ua-parser-js/enums';
+
+const parser = new UAParser(Libraries);
+const result = parser.getResult();
+
+if (result.browser.type === BrowserType.LIBRARY) {
+  console.log(`HTTP library: ${result.browser.name}`); // e.g. 'axios'
+}
+```
+
+---
+
+### MediaPlayers
+
+**Type:** `UAParserExt`
+
+Detects media player user agents. Sets `browser.type` to `'mediaplayer'`.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { MediaPlayers } from 'ua-parser-js/extensions';
+import { BrowserType } from 'ua-parser-js/enums';
+
+const parser = new UAParser(MediaPlayers);
+const result = parser.getResult();
+
+if (result.browser.type === BrowserType.MEDIAPLAYER) {
+  // serve audio/video optimized response
+}
+```
+
+---
+
+### Vehicles
+
+**Type:** `UAParserExt`
+
+Detects user agents from vehicle infotainment systems. Sets device vendor accordingly.
+
+Recognized vehicle vendors (from `Extension.DeviceVendor.Vehicle`):
+
+| Constant key | Value    |
+| ------------ | -------- |
+| `BMW`        | `'BMW'`  |
+| `BYD`        | `'BYD'`  |
+| `JEEP`       | `'Jeep'` |
+| `RIVIAN`     | `'Rivian'` |
+| `TESLA`      | `'Tesla'` |
+| `VOLVO`      | `'Volvo'` |
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Vehicles } from 'ua-parser-js/extensions';
+
+const parser = new UAParser(Vehicles);
+const result = parser.getResult();
+
+console.log(result.device.vendor); // e.g. 'Tesla'
+console.log(result.device.type);   // e.g. 'embedded'
+```
+
+---
+
+## Combining extensions
+
+Pass multiple extensions as an array. The parser merges all patterns and applies them in order.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Bots, CLIs, Crawlers, Emails, Fetchers, InApps, Libraries, MediaPlayers, Vehicles } from 'ua-parser-js/extensions';
+
+// Use all extensions at once
+const parser = new UAParser([
+  Bots,
+  CLIs,
+  Crawlers,
+  Emails,
+  Fetchers,
+  InApps,
+  Libraries,
+  MediaPlayers,
+  Vehicles,
+]);
+
+const result = parser.getResult();
+console.log(result.browser.type); // one of: 'crawler', 'cli', 'email', 'fetcher', 'inapp', 'library', 'mediaplayer'
+```
+
+<Note>
+  `Bots` is a convenience grouping that includes patterns from other extension sets. You can use it as a shorthand when you do not need fine-grained categorization.
+</Note>

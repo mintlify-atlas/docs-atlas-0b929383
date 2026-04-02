@@ -1,0 +1,319 @@
+---
+title: "Helpers"
+description: "Utility functions for common UA detection tasks. Import from `ua-parser-js/helpers`."
+---
+
+## Import
+
+```javascript
+import { isFrozenUA, getOutlookEdition } from 'ua-parser-js/helpers';
+```
+
+---
+
+## Functions
+
+### isFrozenUA
+
+Checks whether a user-agent string matches a frozen or reduced UA pattern.
+
+Browsers are progressively freezing (reducing) the information in their user-agent strings as part of the [User-Agent Reduction](https://developer.chrome.com/docs/privacy-sandbox/user-agent/) initiative. A frozen UA contains generic placeholder values instead of real version numbers, making it impossible to determine the exact browser version from the UA string alone.
+
+**Signature**
+
+```typescript
+function isFrozenUA(ua: string): boolean
+```
+
+<ParamField path="ua" type="string" required>
+  The user-agent string to check.
+</ParamField>
+
+<ResponseField name="returns" type="boolean">
+  `true` if the UA string matches a known frozen/reduced UA pattern, `false` otherwise.
+</ResponseField>
+
+**Example**
+
+```javascript
+import { isFrozenUA } from 'ua-parser-js/helpers';
+
+const ua = navigator.userAgent;
+
+if (isFrozenUA(ua)) {
+  // UA string is frozen — fall back to Client Hints for accurate version info
+  const result = await new UAParser().getResult().withClientHints();
+  console.log(result.browser.version); // accurate version via Client Hints
+} else {
+  const result = new UAParser(ua).getResult();
+  console.log(result.browser.version);
+}
+```
+
+<Note>
+  `isFrozenUA` is powered by the [`ua-is-frozen`](https://www.npmjs.com/package/ua-is-frozen) package. You can also install `ua-is-frozen` independently if you only need this check.
+</Note>
+
+---
+
+### getOutlookEdition
+
+Translates a raw Outlook user-agent name and version into a human-readable edition string. This is an internal helper used when parsing Microsoft Outlook user agents.
+
+**Signature**
+
+```typescript
+function getOutlookEdition(name: string, version: string): string
+```
+
+<ParamField path="name" type="string" required>
+  The browser name as parsed from the user-agent string (e.g., `'Microsoft Outlook'` or `'MacOutlook'`).
+</ParamField>
+
+<ParamField path="version" type="string" required>
+  The version string as parsed from the user-agent string (e.g., `'16.0.12345.0'`).
+</ParamField>
+
+<ResponseField name="returns" type="string">
+  A developer-friendly edition description. Examples:
+
+  - `"Outlook 2013"`
+  - `"Outlook 2010"`
+  - `"Outlook 2007"`
+  - `"Outlook 2016 (MSI / Volume License)"`
+  - `"Outlook 365 / 2019+ (Modern)"`
+  - `"Outlook for Mac (Modern)"`
+  - `"Outlook for Mac (Legacy)"`
+  - `"Outlook (Legacy)"` — for versions prior to Outlook 2007
+  - The original `name` value — as a fallback for Outlook Express and New Outlook (browser-based)
+</ResponseField>
+
+**Example**
+
+```javascript
+import { getOutlookEdition } from 'ua-parser-js/helpers';
+
+// Windows Outlook — Click-to-Run build
+getOutlookEdition('Microsoft Outlook', '16.0.12345.10000');
+// => 'Outlook 365 / 2019+ (Modern)'
+
+// Windows Outlook — MSI / Volume License build
+getOutlookEdition('Microsoft Outlook', '16.0.4266.1001');
+// => 'Outlook 2016 (MSI / Volume License)'
+
+// Outlook 2013
+getOutlookEdition('Microsoft Outlook', '15.0.4569.1503');
+// => 'Outlook 2013'
+
+// Outlook for Mac — modern
+getOutlookEdition('MacOutlook', '16.50.0');
+// => 'Outlook for Mac (Modern)'
+
+// Outlook for Mac — legacy
+getOutlookEdition('MacOutlook', '15.30.0');
+// => 'Outlook for Mac (Legacy)'
+```
+
+<Note>
+  The edition determination for Windows Outlook version 16.0 is based on the build number (third segment of the version string). Build numbers below 10000 indicate an MSI/Volume License installation; 10000 and above indicate Click-to-Run (retail 2016, 2019, or Microsoft 365).
+</Note>
+
+---
+
+## Deprecated functions
+
+The following functions were previously exported from `ua-parser-js/helpers` and have been moved to dedicated submodules. They remain available in `helpers` for backward compatibility but will be removed in a future version.
+
+<Warning>
+  Use the new import paths listed below. The helpers re-exports are deprecated and will be removed in a future major release.
+</Warning>
+
+### getDeviceVendor
+
+<Warning>
+  Deprecated. Moved to `ua-parser-js/device-detection`.
+</Warning>
+
+**Signature**
+
+```typescript
+function getDeviceVendor(model: string): string | undefined
+```
+
+**Migration**
+
+```javascript
+// Before (deprecated)
+import { getDeviceVendor } from 'ua-parser-js/helpers';
+
+// After
+import { getDeviceVendor } from 'ua-parser-js/device-detection';
+```
+
+---
+
+### isAppleSilicon
+
+<Warning>
+  Deprecated. Moved to `ua-parser-js/device-detection`.
+</Warning>
+
+**Signature**
+
+```typescript
+function isAppleSilicon(resultOrUA: IResult | string): boolean
+```
+
+**Migration**
+
+```javascript
+// Before (deprecated)
+import { isAppleSilicon } from 'ua-parser-js/helpers';
+
+// After
+import { isAppleSilicon } from 'ua-parser-js/device-detection';
+```
+
+---
+
+### isAIBot
+
+<Warning>
+  Deprecated. Moved to `ua-parser-js/bot-detection`.
+</Warning>
+
+**Signature**
+
+```typescript
+function isAIBot(resultOrUA: IResult | string): boolean
+```
+
+**Migration**
+
+```javascript
+// Before (deprecated)
+import { isAIBot } from 'ua-parser-js/helpers';
+
+// After
+import { isAIBot } from 'ua-parser-js/bot-detection';
+```
+
+---
+
+### isBot
+
+<Warning>
+  Deprecated. Moved to `ua-parser-js/bot-detection`.
+</Warning>
+
+**Signature**
+
+```typescript
+function isBot(resultOrUA: IResult | string): boolean
+```
+
+**Migration**
+
+```javascript
+// Before (deprecated)
+import { isBot } from 'ua-parser-js/helpers';
+
+// After
+import { isBot } from 'ua-parser-js/bot-detection';
+```
+
+---
+
+### isChromeFamily
+
+<Warning>
+  Deprecated. Moved to `ua-parser-js/browser-detection`.
+</Warning>
+
+**Signature**
+
+```typescript
+function isChromeFamily(resultOrUA: IResult | string): boolean
+```
+
+**Migration**
+
+```javascript
+// Before (deprecated)
+import { isChromeFamily } from 'ua-parser-js/helpers';
+
+// After
+import { isChromeFamily } from 'ua-parser-js/browser-detection';
+```
+
+---
+
+### isElectron
+
+<Warning>
+  Deprecated. Moved to `ua-parser-js/browser-detection`.
+</Warning>
+
+**Signature**
+
+```typescript
+function isElectron(): boolean
+```
+
+**Migration**
+
+```javascript
+// Before (deprecated)
+import { isElectron } from 'ua-parser-js/helpers';
+
+// After
+import { isElectron } from 'ua-parser-js/browser-detection';
+```
+
+---
+
+### isFromEU
+
+<Warning>
+  Deprecated. Moved to `ua-parser-js/browser-detection`.
+</Warning>
+
+**Signature**
+
+```typescript
+function isFromEU(): boolean
+```
+
+**Migration**
+
+```javascript
+// Before (deprecated)
+import { isFromEU } from 'ua-parser-js/helpers';
+
+// After
+import { isFromEU } from 'ua-parser-js/browser-detection';
+```
+
+---
+
+### isStandalonePWA
+
+<Warning>
+  Deprecated. Moved to `ua-parser-js/browser-detection`.
+</Warning>
+
+**Signature**
+
+```typescript
+function isStandalonePWA(): boolean
+```
+
+**Migration**
+
+```javascript
+// Before (deprecated)
+import { isStandalonePWA } from 'ua-parser-js/helpers';
+
+// After
+import { isStandalonePWA } from 'ua-parser-js/browser-detection';
+```

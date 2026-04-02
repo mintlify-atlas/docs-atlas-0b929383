@@ -1,0 +1,111 @@
+---
+title: "Installation"
+description: "Install UAParser.js via npm, yarn, pnpm, CDN, or direct download. Supports CommonJS, ESM, and browser globals."
+---
+
+## Package manager
+
+Install the `ua-parser-js` package using your preferred package manager.
+
+<CodeGroup>
+
+```bash npm
+npm install ua-parser-js
+```
+
+```bash yarn
+yarn add ua-parser-js
+```
+
+```bash pnpm
+pnpm add ua-parser-js
+```
+
+</CodeGroup>
+
+<Note>
+UAParser.js supports all Node.js versions. The `engines` field in `package.json` is set to `"node": "*"`.
+</Note>
+
+## Importing the package
+
+### ES Modules (recommended)
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+```
+
+### CommonJS
+
+```javascript
+const { UAParser } = require('ua-parser-js');
+```
+
+The `main` field in `package.json` resolves to the CommonJS entry point (`src/main/ua-parser.js`), and the `module` field resolves to the ESM entry point (`src/main/ua-parser.mjs`). Modern bundlers will automatically select the correct format.
+
+## CDN
+
+You can load UAParser.js directly from a CDN without any build step.
+
+### jsDelivr
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/ua-parser-js/dist/ua-parser.pack.js"></script>
+```
+
+### cdnjs
+
+```html
+<script src="https://cdnjs.cloudflare.com/ajax/libs/UAParser.js/2.0.9/ua-parser.pack.min.js"></script>
+```
+
+## Direct download (browser)
+
+Download `ua-parser.pack.js` and serve it yourself:
+
+```html
+<script src="dist/ua-parser.pack.js"></script>
+```
+
+The `browser` field in `package.json` resolves to `dist/ua-parser.pack.js`. This file is a self-contained UMD bundle and exposes `UAParser` as a global variable when loaded via a `<script>` tag.
+
+```html
+<script src="dist/ua-parser.pack.js"></script>
+<script>
+  var parser = new UAParser();
+  var result = parser.getResult();
+  console.log(result.browser.name);
+</script>
+```
+
+## CLI
+
+The `bin` field in `package.json` provides a CLI entry point. You can run it without installing globally using `npx`:
+
+```bash
+npx ua-parser-js "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+```
+
+You can also process batch input from a file:
+
+```bash
+npx ua-parser-js --input-file=log.txt >> result.json
+npx ua-parser-js --input-file=log.txt --output-file=result.json
+```
+
+## TypeScript
+
+Type definitions are included in the package. No additional `@types` package is required.
+
+```typescript
+import { UAParser } from 'ua-parser-js';
+
+const parser = new UAParser();
+const result = parser.getResult();
+
+// result is typed as IResult
+console.log(result.browser.name); // string | undefined
+console.log(result.device.type);  // DeviceTypes | undefined
+```
+
+The `types` field in `package.json` points to `src/main/ua-parser.d.ts`.

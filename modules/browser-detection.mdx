@@ -1,0 +1,160 @@
+---
+title: "Browser Detection"
+description: "Detect Chrome-family browsers, Electron, EU timezone, and standalone PWA mode using ua-parser-js/browser-detection."
+---
+
+The `ua-parser-js/browser-detection` submodule provides utility functions for common browser environment checks that go beyond basic user-agent parsing.
+
+## Installation
+
+The browser-detection submodule is included with the main `ua-parser-js` package.
+
+```bash
+npm install ua-parser-js
+```
+
+## Functions
+
+### `isChromeFamily(resultOrUA)`
+
+Returns `true` if the browser uses the Blink rendering engine — meaning it is Chrome-based. This includes Chrome, Edge (Chromium), Opera (new), Vivaldi, Brave, Arc, and others.
+
+<ParamField path="resultOrUA" type="IResult | string" required>
+  Either a parsed `IResult` object from `UAParser`, or a raw user-agent string.
+</ParamField>
+
+**Returns:** `boolean`
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { isChromeFamily } from 'ua-parser-js/browser-detection';
+
+const result = UAParser(navigator.userAgent);
+
+if (isChromeFamily(result)) {
+  console.log('Running on a Chromium-based browser');
+}
+
+// Can also pass a raw UA string
+if (isChromeFamily(navigator.userAgent)) {
+  enableChromiumFeature();
+}
+```
+
+---
+
+### `isElectron()`
+
+Returns `true` if the current JavaScript environment is running inside an [Electron](https://www.electronjs.org/) app. Takes no arguments — it inspects the current window context.
+
+<Warning>
+  This function only works in a browser/renderer context. It will always return `false` on the server side (Node.js without a renderer process).
+</Warning>
+
+**Returns:** `boolean`
+
+```javascript
+import { isElectron } from 'ua-parser-js/browser-detection';
+
+if (isElectron()) {
+  // Enable desktop-specific features
+  showNativeMenuBar();
+}
+```
+
+---
+
+### `isFromEU()`
+
+Returns `true` if the browser's timezone matches a timezone in an EU member state. Useful for applying GDPR-required behaviors without requiring server-side geolocation.
+
+<Warning>
+  This function only works in a browser context — it reads `Intl.DateTimeFormat().resolvedOptions().timeZone`. It always returns `false` in Node.js.
+</Warning>
+
+**Returns:** `boolean`
+
+```javascript
+import { isFromEU } from 'ua-parser-js/browser-detection';
+
+if (isFromEU()) {
+  showCookieConsentBanner();
+}
+```
+
+<Info>
+  Powered by the [`detect-europe-js`](https://github.com/faisalman/detect-europe-js) package. Detection is based on the IANA timezone database — it does not use IP geolocation.
+</Info>
+
+---
+
+### `isStandalonePWA()`
+
+Returns `true` if the page is running as an installed standalone Progressive Web App (PWA) — i.e., launched from the home screen, not in a browser tab.
+
+<Warning>
+  This function only works in a browser context. It always returns `false` in Node.js.
+</Warning>
+
+**Returns:** `boolean`
+
+```javascript
+import { isStandalonePWA } from 'ua-parser-js/browser-detection';
+
+if (isStandalonePWA()) {
+  // Show app-specific UI without browser chrome
+  hideBrowserBackButton();
+}
+```
+
+<Info>
+  Powered by the [`is-standalone-pwa`](https://github.com/faisalman/is-standalone-pwa) package.
+</Info>
+
+## Combined usage example
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import {
+  isChromeFamily,
+  isElectron,
+  isFromEU,
+  isStandalonePWA
+} from 'ua-parser-js/browser-detection';
+
+function configureApp() {
+  const result = UAParser(navigator.userAgent);
+
+  return {
+    browser: result.browser.name,
+    os: result.os.name,
+    isChromium: isChromeFamily(result),
+    isElectronApp: isElectron(),
+    isEUUser: isFromEU(),
+    isPWA: isStandalonePWA(),
+  };
+}
+```
+
+## TypeScript
+
+All functions are fully typed. `isChromeFamily` accepts `IResult | string`; the others take no arguments.
+
+```typescript
+import type { IResult } from 'ua-parser-js';
+import {
+  isChromeFamily,
+  isElectron,
+  isFromEU,
+  isStandalonePWA
+} from 'ua-parser-js/browser-detection';
+
+function getBrowserEnvironment(result: IResult) {
+  return {
+    chromium: isChromeFamily(result),
+    electron: isElectron(),
+    eu: isFromEU(),
+    pwa: isStandalonePWA(),
+  };
+}
+```

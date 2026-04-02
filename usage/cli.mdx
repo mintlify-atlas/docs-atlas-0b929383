@@ -1,0 +1,132 @@
+---
+title: "CLI Usage"
+description: "Parse user-agent strings from the command line or process log files in batch using the UAParser.js CLI."
+---
+
+UAParser.js ships with a command-line interface introduced in v2. You can parse individual UA strings on the fly or process entire log files in batch — no installation required when using `npx`.
+
+## Parsing a single UA string
+
+Pass one or more UA strings as positional arguments:
+
+```bash
+npx ua-parser-js "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+```
+
+Output is a JSON array printed to stdout:
+
+```json
+[
+    {
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "browser": {
+            "name": "Chrome",
+            "version": "120.0.0.0",
+            "major": "120"
+        },
+        "cpu": {
+            "architecture": "amd64"
+        },
+        "device": {},
+        "engine": {
+            "name": "Blink",
+            "version": "120.0.0.0"
+        },
+        "os": {
+            "name": "Windows",
+            "version": "10"
+        }
+    }
+]
+```
+
+## Parsing multiple strings at once
+
+Pass multiple UA strings as separate arguments to parse them all in one call:
+
+```bash
+npx ua-parser-js \
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0 Safari/537.36" \
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148 Safari/604.1"
+```
+
+The result is a JSON array with one entry per argument.
+
+## Batch processing from a file
+
+Use `--input-file` (`-i`) to read UA strings from a file — one per line — and `--output-file` (`-o`) to write the results to a file:
+
+```bash
+# Write results to a file
+npx ua-parser-js --input-file=access.log --output-file=result.json
+
+# Stream results to stdout and append with shell redirection
+npx ua-parser-js --input-file=access.log >> result.json
+```
+
+Short flags are also supported:
+
+```bash
+npx ua-parser-js -i access.log -o result.json
+```
+
+When `--output-file` is specified, the CLI prints progress information to stdout after the file is written:
+
+```
+Done!
+Number of lines found: 1542
+Task finished in: 48.213ms
+Output written to: /path/to/result.json
+```
+
+<Note>
+The CLI automatically includes the `Bots`, `Emails`, `ExtraDevices`, `InApps`, and `Vehicles` extensions when parsing, so bot traffic and extra device models are detected out of the box.
+</Note>
+
+## Help
+
+```bash
+npx ua-parser-js --help
+# or
+npx ua-parser-js -h
+```
+
+```
+Usage: npx ua-parser-js <string>
+   or  npx ua-parser-js --input-file <filepath> [--output-file <filepath>]
+-i, --input-file
+-o, --output-file
+```
+
+## Summary of flags
+
+| Flag                      | Short | Description                                       |
+| ------------------------- | ----- | ------------------------------------------------- |
+| `--input-file <filepath>` | `-i`  | Path to a text file with one UA string per line   |
+| `--output-file <filepath>`| `-o`  | Path to write the JSON output (defaults to stdout)|
+| `--help`                  | `-h`  | Print usage information                           |
+
+## Global installation
+
+If you run the CLI frequently, install the package globally to avoid the `npx` overhead:
+
+<Tabs>
+  <Tab title="npm">
+    ```bash
+    npm install -g ua-parser-js
+    ua-parser-js "Mozilla/5.0 ..."
+    ```
+  </Tab>
+  <Tab title="pnpm">
+    ```bash
+    pnpm add -g ua-parser-js
+    ua-parser-js "Mozilla/5.0 ..."
+    ```
+  </Tab>
+  <Tab title="yarn">
+    ```bash
+    yarn global add ua-parser-js
+    ua-parser-js "Mozilla/5.0 ..."
+    ```
+  </Tab>
+</Tabs>

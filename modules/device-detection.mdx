@@ -1,0 +1,126 @@
+---
+title: "Device Detection"
+description: "Get device vendor from model name and detect Apple Silicon using ua-parser-js/device-detection."
+---
+
+The `ua-parser-js/device-detection` submodule provides utility functions for device-specific detection that complements the core parser results.
+
+## Installation
+
+The device-detection submodule is included with the main `ua-parser-js` package.
+
+```bash
+npm install ua-parser-js
+```
+
+## Functions
+
+### `getDeviceVendor(model)`
+
+Attempts to infer the device vendor (manufacturer) from a device model name. Useful when the parser returns a `device.model` but no `device.vendor`.
+
+<ParamField path="model" type="string" required>
+  The device model name string, as returned by `result.device.model`.
+</ParamField>
+
+**Returns:** `string | undefined` — The vendor name if recognized, or `undefined`.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { getDeviceVendor } from 'ua-parser-js/device-detection';
+
+const result = new UAParser(uaString).getResult();
+
+// If vendor wasn't detected but model was:
+const vendor = result.device.vendor ?? getDeviceVendor(result.device.model);
+
+console.log(vendor); // e.g. "Samsung", "Apple", "Google"
+```
+
+<Tip>
+  Use this as a fallback when `result.device.vendor` is `undefined` but `result.device.model` has a value. Not all model names have a known vendor mapping.
+</Tip>
+
+---
+
+### `isAppleSilicon(resultOrUA)`
+
+Returns `true` if the device is running on Apple Silicon (M-series chips: M1, M2, M3, etc.) based on user-agent heuristics.
+
+<ParamField path="resultOrUA" type="IResult | string" required>
+  Either a parsed `IResult` object from `UAParser`, or a raw user-agent string.
+</ParamField>
+
+**Returns:** `boolean`
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { isAppleSilicon } from 'ua-parser-js/device-detection';
+
+const result = UAParser(navigator.userAgent);
+
+if (isAppleSilicon(result)) {
+  console.log('Running on Apple Silicon Mac');
+}
+
+// Or with a raw UA string
+if (isAppleSilicon(navigator.userAgent)) {
+  enableAppleSiliconOptimizations();
+}
+```
+
+<Info>
+  Detection is based on UA string heuristics. Apple Silicon Macs running macOS report CPU architecture clues in some UA strings. This is a best-effort detection.
+</Info>
+
+## Combined usage example
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { getDeviceVendor, isAppleSilicon } from 'ua-parser-js/device-detection';
+import { ExtraDevices } from 'ua-parser-js/extensions';
+
+const ua = navigator.userAgent;
+const result = UAParser(ua, [ExtraDevices]);
+
+const deviceInfo = {
+  type: result.device.type,
+  model: result.device.model,
+  vendor: result.device.vendor ?? getDeviceVendor(result.device.model),
+  isAppleM: isAppleSilicon(result),
+};
+
+console.log(deviceInfo);
+// { type: 'desktop', model: undefined, vendor: undefined, isAppleM: true }
+```
+
+## TypeScript
+
+```typescript
+import type { IResult } from 'ua-parser-js';
+import { getDeviceVendor, isAppleSilicon } from 'ua-parser-js/device-detection';
+
+function enrichDeviceInfo(result: IResult) {
+  const vendor: string | undefined =
+    result.device.vendor ?? getDeviceVendor(result.device.model ?? '');
+
+  return {
+    ...result.device,
+    vendor,
+    appleSilicon: isAppleSilicon(result),
+  };
+}
+```
+
+## Using with extensions
+
+For extended device coverage, combine with `ExtraDevices` and `Vehicles` extensions:
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { ExtraDevices, Vehicles } from 'ua-parser-js/extensions';
+import { getDeviceVendor } from 'ua-parser-js/device-detection';
+
+const result = UAParser(ua, [ExtraDevices, Vehicles]);
+const vendor = result.device.vendor ?? getDeviceVendor(result.device.model);
+```

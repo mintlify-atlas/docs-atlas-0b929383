@@ -1,0 +1,147 @@
+---
+title: "Extensions"
+description: "Extend UAParser.js detection with predefined or custom regex maps for bots, crawlers, email clients, media players, and more."
+---
+
+By default, UAParser.js focuses on browsers, operating systems, and devices used by human visitors. Extensions let you broaden or override that detection with additional regex maps — either predefined ones shipped with the library or your own custom rules.
+
+## Predefined extensions
+
+The `ua-parser-js/extensions` submodule exports the following predefined extension objects:
+
+| Extension      | Detects                                                          |
+| -------------- | ---------------------------------------------------------------- |
+| `Bots`         | All of `CLIs`, `Fetchers`, `Crawlers`, and `Libraries` combined  |
+| `CLIs`         | Command-line tools: `wget`, `curl`, `Lynx`, `HTTPie`, `PowerShell`, etc. |
+| `Crawlers`     | Web crawlers and spiders: Googlebot, Bingbot, GPTBot, etc.       |
+| `Emails`       | Email clients: Outlook, Thunderbird, Apple Mail, Gmail, etc.     |
+| `ExtraDevices` | Less-common device models not in the default regex set           |
+| `Fetchers`     | On-demand scrapers and preview bots: Slackbot, Twitterbot, etc.  |
+| `InApps`       | In-app browsers: Discord, Slack, TikTok, Instagram, etc.         |
+| `Libraries`    | HTTP libraries: Axios, OkHttp, Python requests, etc.             |
+| `MediaPlayers` | Media player apps: VLC, Winamp, iTunes, QuickTime, etc.          |
+| `Vehicles`     | Vehicle browsers: BMW, BYD, Volvo, Rivian, Jeep                  |
+
+<Note>
+`Bots` is a convenience bundle. It is equivalent to passing `[CLIs, Fetchers, Crawlers, Libraries]` together. Use `Bots` when you want broad non-human traffic detection without selecting individual extension categories.
+</Note>
+
+## Using predefined extensions
+
+<Tabs>
+  <Tab title="ESM">
+    ```javascript
+    import { UAParser } from 'ua-parser-js';
+    import { Bots, Crawlers, InApps } from 'ua-parser-js/extensions';
+
+    // Class style — pass extensions to the constructor
+    const parser = new UAParser([Bots, InApps]);
+    const result = parser.setUA("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)").getResult();
+
+    console.log(result.browser.name); // "Googlebot"
+    console.log(result.browser.type); // "crawler"
+    ```
+  </Tab>
+  <Tab title="CJS">
+    ```javascript
+    const { UAParser } = require('ua-parser-js');
+    const { Bots, Crawlers, InApps } = require('ua-parser-js/extensions');
+
+    const parser = new UAParser([Bots, InApps]);
+    const result = parser.setUA("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)").getResult();
+
+    console.log(result.browser.name); // "Googlebot"
+    console.log(result.browser.type); // "crawler"
+    ```
+  </Tab>
+</Tabs>
+
+## Function call style with extensions
+
+Extensions can also be passed to the function call form:
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Bots, Crawlers } from 'ua-parser-js/extensions';
+
+const ua = "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)";
+const result = UAParser(ua, [Bots, Crawlers]);
+
+console.log(result.browser.name); // "Slackbot-LinkExpanding"
+console.log(result.browser.type); // "fetcher"
+```
+
+## Combining multiple extensions
+
+Pass an array of extension objects. Extensions at the front of the array take precedence over those that follow, and all of them take precedence over the default regex set:
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Crawlers, Emails, ExtraDevices, InApps, MediaPlayers } from 'ua-parser-js/extensions';
+
+const parser = new UAParser([Crawlers, Emails, ExtraDevices, InApps, MediaPlayers]);
+```
+
+## Adding extensions after construction
+
+Use `useExtension()` to attach extensions to an existing parser instance. It returns the parser for chaining:
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Vehicles, ExtraDevices } from 'ua-parser-js/extensions';
+
+const parser = new UAParser();
+parser.useExtension([Vehicles, ExtraDevices]);
+
+const result = parser.setUA("Mozilla/5.0 (Linux; Android 10; Rivian R1T)...").getResult();
+console.log(result.device.vendor); // "Rivian"
+console.log(result.device.model);  // "R1T"
+```
+
+## Custom extensions
+
+An extension is a plain object whose keys are one or more of `browser`, `cpu`, `device`, `engine`, or `os`. Each key maps to a `RegexMap` — an array of alternating regex arrays and property arrays, using the same format as UAParser's built-in regex maps.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+const myExtension = {
+  browser: [
+    // Each pair is: [regex array], [property assignments]
+    [/\bMyApp\/([\d\.]+)/i],
+    [['name', 'MyApp'], 'version', ['type', 'inapp']]
+  ]
+};
+
+const parser = new UAParser(myExtension);
+const result = parser.setUA("MyApp/3.2.1 (iOS; Mobile)").getResult();
+
+console.log(result.browser.name);    // "MyApp"
+console.log(result.browser.version); // "3.2.1"
+console.log(result.browser.type);    // "inapp"
+```
+
+You can combine custom extensions with predefined ones in the same array:
+
+```javascript
+import { Crawlers } from 'ua-parser-js/extensions';
+
+const parser = new UAParser([myExtension, Crawlers]);
+```
+
+## TypeScript types
+
+The `UAParserExt` type describes the shape of an extension:
+
+```typescript
+import type { UAParserExt } from 'ua-parser-js';
+
+const myExtension: UAParserExt = {
+  browser: [
+    [/\bMyApp\/([\d\.]+)/i],
+    [['name', 'MyApp'], 'version']
+  ]
+};
+```
+
+`UAParserExt` is `Partial<Record<'browser' | 'cpu' | 'device' | 'engine' | 'os', RegexMap>>` or an array of such objects.

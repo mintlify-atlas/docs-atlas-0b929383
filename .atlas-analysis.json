@@ -1,0 +1,122 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "UAParser.js",
+  "projectDescription": "A JavaScript library to detect browser, OS, device, CPU, engine, bots, AI crawlers, and more from User-Agent strings and Client Hints — works in both browser and Node.js environments.",
+  "theme": "luma",
+  "primaryColor": "#542e9c",
+  "lightColor": "#ac94cc",
+  "darkColor": "#cfc5e2",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Usage",
+            "pages": [
+              "usage/basic-parsing",
+              "usage/client-hints",
+              "usage/extensions",
+              "usage/cli"
+            ]
+          },
+          {
+            "group": "Detection Modules",
+            "pages": [
+              "modules/bot-detection",
+              "modules/browser-detection",
+              "modules/device-detection"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/migration-v1-to-v2",
+              "guides/typescript",
+              "guides/browser-usage",
+              "guides/nodejs-usage"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core API",
+            "pages": [
+              "api/uaparser-class",
+              "api/result-object",
+              "api/methods"
+            ]
+          },
+          {
+            "group": "Submodules",
+            "pages": [
+              "api/enums",
+              "api/extensions",
+              "api/helpers"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "api/browser-names",
+              "api/device-types",
+              "api/os-names"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Detect browser name, version, and type from User-Agent strings",
+    "Identify operating system name and version",
+    "Detect device type (mobile, tablet, console, smarttv, wearable, XR, embedded), vendor, and model",
+    "Detect CPU architecture",
+    "Identify rendering engine",
+    "Client Hints support for improved accuracy on modern browsers",
+    "Bot, AI crawler, and AI assistant detection",
+    "Predefined extension sets: Bots, Crawlers, CLIs, Emails, InApps, Libraries, MediaPlayers, Vehicles",
+    "Works in browser (client-side) and Node.js (server-side)",
+    "CLI tool for batch processing user-agent strings",
+    "Full TypeScript definitions and ES module support"
+  ],
+  "publicApiSurface": [
+    "UAParser(uastring?, extensions?, headers?): IResult",
+    "new UAParser(uastring?, extensions?, headers?)",
+    "UAParser#getBrowser(): IBrowser",
+    "UAParser#getCPU(): ICPU",
+    "UAParser#getDevice(): IDevice",
+    "UAParser#getEngine(): IEngine",
+    "UAParser#getOS(): IOS",
+    "UAParser#getResult(): IResult",
+    "UAParser#setUA(uastring): UAParser",
+    "UAParser#useExtension(extensions): UAParser",
+    "IResult#withClientHints(): PromiseLike<IResult>",
+    "IResult#withFeatureCheck(): PromiseLike<IResult>",
+    "IResult#is(val): boolean",
+    "IResult#toString(): string",
+    "isBot(resultOrUA): boolean (ua-parser-js/bot-detection)",
+    "isAIBot(resultOrUA): boolean (ua-parser-js/bot-detection)",
+    "isAIAssistant(resultOrUA): boolean (ua-parser-js/bot-detection)",
+    "isChromeFamily(resultOrUA): boolean (ua-parser-js/browser-detection)",
+    "isElectron(): boolean (ua-parser-js/browser-detection)",
+    "isFromEU(): boolean (ua-parser-js/browser-detection)",
+    "isStandalonePWA(): boolean (ua-parser-js/browser-detection)",
+    "getDeviceVendor(model): string | undefined (ua-parser-js/device-detection)",
+    "isAppleSilicon(resultOrUA): boolean (ua-parser-js/device-detection)",
+    "isFrozenUA(ua): boolean (ua-parser-js/helpers)",
+    "Bots, CLIs, Crawlers, Emails, ExtraDevices, Fetchers, InApps, Libraries, MediaPlayers, Vehicles (ua-parser-js/extensions)",
+    "BrowserName, BrowserType, CPUArch, DeviceType, DeviceVendor, EngineName, OSName (ua-parser-js/enums)"
+  ]
+}

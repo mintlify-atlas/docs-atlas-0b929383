@@ -1,122 +1,94 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "UAParser.js",
+  "theme": "luma",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#542e9c",
+    "light": "#ac94cc",
+    "dark": "#cfc5e2"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/3d30d686-4671-496e-97dd-ca49c6ea287f.png",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/faisalman/ua-parser-js"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/faisalman/ua-parser-js"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Usage",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "usage/basic-parsing",
+              "usage/client-hints",
+              "usage/extensions",
+              "usage/cli"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Detection Modules",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "modules/bot-detection",
+              "modules/browser-detection",
+              "modules/device-detection"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Guides",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "guides/migration-v1-to-v2",
+              "guides/typescript",
+              "guides/browser-usage",
+              "guides/nodejs-usage"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "API Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Core API",
             "pages": [
-              "api-reference/introduction"
+              "api/uaparser-class",
+              "api/result-object",
+              "api/methods"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Submodules",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "api/enums",
+              "api/extensions",
+              "api/helpers"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "api/browser-names",
+              "api/device-types",
+              "api/os-names"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

@@ -1,0 +1,186 @@
+---
+title: "UAParser class"
+description: "Constructor overloads, function-call style, and static properties of the UAParser class."
+---
+
+## Overview
+
+`UAParser` can be used as a **class** (with `new`) or called as a **plain function** (without `new`). When called without `new`, it immediately returns an `IResult` object instead of a parser instance.
+
+---
+
+## Constructor
+
+```typescript
+new UAParser(uastring?: string, extensions?: UAParserExt, headers?: Record<string, string>)
+new UAParser(uastring?: string, headers?: Record<string, string>)
+new UAParser(extensions?: UAParserExt, headers?: Record<string, string>)
+new UAParser(headers?: Record<string, string>)
+```
+
+All parameters are optional. When no `uastring` is provided, UAParser reads from `navigator.userAgent` in browser environments or falls back to the `user-agent` key in the `headers` object.
+
+<ParamField path="uastring" type="string">
+  The user-agent string to parse. When omitted, the parser uses `navigator.userAgent` (browser) or the `user-agent` key from `headers` (Node.js).
+</ParamField>
+
+<ParamField path="extensions" type="UAParserExt">
+  Custom regex maps that extend or override the built-in detection rules. Can be a single extension object or an array of extension objects. Each extension is a partial record with keys `browser`, `cpu`, `device`, `engine`, or `os`.
+</ParamField>
+
+<ParamField path="headers" type="Record<string, string>">
+  HTTP request headers. UAParser reads the `user-agent` header when no explicit `uastring` is supplied, and reads Client Hints headers (`sec-ch-ua-*`) to improve detection accuracy.
+</ParamField>
+
+### Usage examples
+
+<CodeGroup>
+
+```javascript Basic usage
+import { UAParser } from 'ua-parser-js';
+
+// Parse navigator.userAgent (browser only)
+const parser = new UAParser();
+
+// Parse a specific UA string
+const parser = new UAParser('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)...');
+```
+
+```javascript With extensions
+import { UAParser } from 'ua-parser-js';
+import { Bots } from 'ua-parser-js/extensions';
+
+// Extend detection with the Bots extension
+const parser = new UAParser(ua, [Bots]);
+```
+
+```javascript With headers (Node.js)
+import { UAParser } from 'ua-parser-js';
+
+// Express / Node.js handler
+app.get('/', (req, res) => {
+  const parser = new UAParser(req.headers);
+  const result = parser.getResult();
+  res.json(result);
+});
+```
+
+```javascript With UA string and headers
+import { UAParser } from 'ua-parser-js';
+
+// Explicit UA string + headers for Client Hints
+const parser = new UAParser(uaString, req.headers);
+```
+
+</CodeGroup>
+
+---
+
+## Function call style (no `new`)
+
+```typescript
+UAParser(uastring?: string, extensions?: UAParserExt, headers?: UAParserHeaders): IResult
+UAParser(uastring?: string, headers?: UAParserHeaders): IResult
+UAParser(extensions?: UAParserExt, headers?: UAParserHeaders): IResult
+UAParser(headers?: UAParserHeaders): IResult
+```
+
+Calling `UAParser(...)` without `new` is a shorthand that creates a temporary parser instance and immediately returns `getResult()`. The parameter signatures are identical to the constructor.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+// Returns IResult directly — no instance created
+const result = UAParser('Mozilla/5.0 (Windows NT 10.0; Win64; x64)...');
+console.log(result.browser.name); // "Chrome"
+console.log(result.os.name);      // "Windows"
+```
+
+<Note>
+  Use the function-call style when you only need a single parse and do not need to call multiple methods on a parser instance.
+</Note>
+
+---
+
+## Static properties
+
+Static properties expose the string keys used in detection results. They are useful for avoiding hard-coded strings in comparisons and for building extension regex maps.
+
+### `UAParser.BROWSER`
+
+Key constants for browser detection fields.
+
+| Property | Value |
+|---|---|
+| `UAParser.BROWSER.NAME` | `'name'` |
+| `UAParser.BROWSER.VERSION` | `'version'` |
+| `UAParser.BROWSER.MAJOR` | `'major'` |
+| `UAParser.BROWSER.TYPE` | `'type'` |
+
+```javascript
+const { NAME, VERSION, MAJOR, TYPE } = UAParser.BROWSER;
+// NAME    → 'name'
+// VERSION → 'version'
+// MAJOR   → 'major'
+// TYPE    → 'type'
+```
+
+### `UAParser.CPU`
+
+Key constants for CPU detection fields.
+
+| Property | Value |
+|---|---|
+| `UAParser.CPU.ARCHITECTURE` | `'architecture'` |
+
+### `UAParser.DEVICE`
+
+Key constants for device detection fields, including all recognized device types.
+
+| Property | Value |
+|---|---|
+| `UAParser.DEVICE.TYPE` | `'type'` |
+| `UAParser.DEVICE.VENDOR` | `'vendor'` |
+| `UAParser.DEVICE.MODEL` | `'model'` |
+| `UAParser.DEVICE.CONSOLE` | `'console'` |
+| `UAParser.DEVICE.MOBILE` | `'mobile'` |
+| `UAParser.DEVICE.SMARTTV` | `'smarttv'` |
+| `UAParser.DEVICE.TABLET` | `'tablet'` |
+| `UAParser.DEVICE.WEARABLE` | `'wearable'` |
+| `UAParser.DEVICE.XR` | `'xr'` |
+| `UAParser.DEVICE.EMBEDDED` | `'embedded'` |
+
+```javascript
+const parser = new UAParser(ua);
+const device = parser.getDevice();
+
+if (device.type === UAParser.DEVICE.MOBILE) {
+  console.log('Mobile device:', device.vendor, device.model);
+}
+```
+
+### `UAParser.ENGINE`
+
+Key constants for engine detection fields.
+
+| Property | Value |
+|---|---|
+| `UAParser.ENGINE.NAME` | `'name'` |
+| `UAParser.ENGINE.VERSION` | `'version'` |
+
+### `UAParser.OS`
+
+Key constants for OS detection fields.
+
+| Property | Value |
+|---|---|
+| `UAParser.OS.NAME` | `'name'` |
+| `UAParser.OS.VERSION` | `'version'` |
+
+### `UAParser.VERSION`
+
+The library version string (e.g., `'2.0.9'`).
+
+```javascript
+console.log(UAParser.VERSION); // '2.0.9'
+```

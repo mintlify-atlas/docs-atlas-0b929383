@@ -1,0 +1,306 @@
+---
+title: "Methods"
+description: "All instance methods available on a UAParser object, including getters, setters, and method chaining."
+---
+
+## Overview
+
+A `UAParser` instance exposes getter methods that parse the stored user-agent string on demand, plus two setter methods (`setUA` and `useExtension`) that return `this` for chaining.
+
+---
+
+## `getUA()`
+
+```typescript
+getUA(): string
+```
+
+Returns the current user-agent string stored in the parser instance.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+const parser = new UAParser('Mozilla/5.0 (Windows NT 10.0; Win64; x64)...');
+console.log(parser.getUA());
+// 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)...'
+```
+
+<ResponseField name="returns" type="string">
+  The raw user-agent string currently set on the instance.
+</ResponseField>
+
+---
+
+## `getBrowser()`
+
+```typescript
+getBrowser(): IBrowser
+```
+
+Parses the user-agent string and returns browser information.
+
+```javascript
+const browser = parser.getBrowser();
+console.log(browser.name);    // 'Chrome'
+console.log(browser.version); // '120.0.6099.109'
+console.log(browser.major);   // '120'
+console.log(browser.type);    // undefined (standard browser)
+```
+
+<ResponseField name="returns" type="IBrowser">
+  <Expandable title="properties">
+    <ResponseField name="name" type="string">
+      Browser name. `undefined` if undetected.
+    </ResponseField>
+    <ResponseField name="version" type="string">
+      Full version string. `undefined` if undetected.
+    </ResponseField>
+    <ResponseField name="major" type="string">
+      Major version number as a string. Derived from `version`. `undefined` if undetected.
+    </ResponseField>
+    <ResponseField name="type" type="BrowserTypes">
+      Browser category (`'inapp'` or `'fetcher'`). `undefined` for standard browsers.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## `getCPU()`
+
+```typescript
+getCPU(): ICPU
+```
+
+Parses the user-agent string and returns CPU architecture information.
+
+```javascript
+const cpu = parser.getCPU();
+console.log(cpu.architecture); // 'amd64'
+```
+
+<ResponseField name="returns" type="ICPU">
+  <Expandable title="properties">
+    <ResponseField name="architecture" type="CPUArchs">
+      CPU architecture (e.g., `'amd64'`, `'arm64'`, `'ia32'`, `'armhf'`). `undefined` if undetected.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## `getDevice()`
+
+```typescript
+getDevice(): IDevice
+```
+
+Parses the user-agent string and returns device information.
+
+```javascript
+const device = parser.getDevice();
+console.log(device.type);   // 'mobile'
+console.log(device.vendor); // 'Apple'
+console.log(device.model);  // 'iPhone'
+```
+
+<ResponseField name="returns" type="IDevice">
+  <Expandable title="properties">
+    <ResponseField name="type" type="DeviceTypes">
+      Device category. One of `'mobile'`, `'tablet'`, `'console'`, `'smarttv'`, `'wearable'`, `'xr'`, `'embedded'`. `undefined` for desktop or undetected devices.
+    </ResponseField>
+    <ResponseField name="vendor" type="string">
+      Device manufacturer. `undefined` if undetected.
+    </ResponseField>
+    <ResponseField name="model" type="string">
+      Device model name. `undefined` if undetected.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## `getEngine()`
+
+```typescript
+getEngine(): IEngine
+```
+
+Parses the user-agent string and returns rendering engine information.
+
+```javascript
+const engine = parser.getEngine();
+console.log(engine.name);    // 'Blink'
+console.log(engine.version); // '120.0.6099.109'
+```
+
+<ResponseField name="returns" type="IEngine">
+  <Expandable title="properties">
+    <ResponseField name="name" type="EngineNames">
+      Engine name (e.g., `'Blink'`, `'Gecko'`, `'WebKit'`, `'Trident'`). `undefined` if undetected.
+    </ResponseField>
+    <ResponseField name="version" type="string">
+      Engine version string. `undefined` if undetected.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## `getOS()`
+
+```typescript
+getOS(): IOS
+```
+
+Parses the user-agent string and returns operating system information.
+
+```javascript
+const os = parser.getOS();
+console.log(os.name);    // 'Windows'
+console.log(os.version); // '11'
+```
+
+<ResponseField name="returns" type="IOS">
+  <Expandable title="properties">
+    <ResponseField name="name" type="string">
+      OS name (e.g., `'Windows'`, `'macOS'`, `'iOS'`, `'Android'`). `undefined` if undetected.
+    </ResponseField>
+    <ResponseField name="version" type="string">
+      OS version string. `undefined` if undetected.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## `getResult()`
+
+```typescript
+getResult(): IResult
+```
+
+Parses the user-agent string and returns all detected properties in a single object. Equivalent to calling all five `getX()` methods and combining their results.
+
+```javascript
+const result = parser.getResult();
+
+console.log(result.ua);               // raw UA string
+console.log(result.browser.name);     // 'Chrome'
+console.log(result.cpu.architecture); // 'amd64'
+console.log(result.device.type);      // undefined (desktop)
+console.log(result.engine.name);      // 'Blink'
+console.log(result.os.name);          // 'Windows'
+```
+
+<ResponseField name="returns" type="IResult">
+  <Expandable title="properties">
+    <ResponseField name="ua" type="string">
+      The raw user-agent string.
+    </ResponseField>
+    <ResponseField name="browser" type="IBrowser">
+      Browser detection result. See [`getBrowser()`](#getbrowser).
+    </ResponseField>
+    <ResponseField name="cpu" type="ICPU">
+      CPU detection result. See [`getCPU()`](#getcpu).
+    </ResponseField>
+    <ResponseField name="device" type="IDevice">
+      Device detection result. See [`getDevice()`](#getdevice).
+    </ResponseField>
+    <ResponseField name="engine" type="IEngine">
+      Engine detection result. See [`getEngine()`](#getengine).
+    </ResponseField>
+    <ResponseField name="os" type="IOS">
+      OS detection result. See [`getOS()`](#getos).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## `setUA(uastring)`
+
+```typescript
+setUA(uastring: string): UAParser
+```
+
+Replaces the user-agent string stored in the parser instance and returns `this` for chaining.
+
+<ParamField path="uastring" type="string" required>
+  The new user-agent string to set on the parser instance.
+</ParamField>
+
+<ResponseField name="returns" type="UAParser">
+  The same `UAParser` instance, for method chaining.
+</ResponseField>
+
+```javascript
+const parser = new UAParser();
+
+// Update the UA string and immediately get browser info
+const browser = parser
+  .setUA('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)...')
+  .getBrowser();
+
+console.log(browser.name); // 'Safari'
+```
+
+---
+
+## `useExtension(extensions)`
+
+```typescript
+useExtension(extensions: UAParserExt): UAParser
+```
+
+Adds custom regex maps that extend or override the built-in detection rules. Returns `this` for chaining. Extensions are merged with the existing regex map — custom rules take priority over built-in rules for the same property.
+
+<ParamField path="extensions" type="UAParserExt" required>
+  A single extension object or an array of extension objects. Each extension is a partial record with keys `browser`, `cpu`, `device`, `engine`, or `os`, each containing a regex map array.
+</ParamField>
+
+<ResponseField name="returns" type="UAParser">
+  The same `UAParser` instance, for method chaining.
+</ResponseField>
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Crawlers } from 'ua-parser-js/extensions';
+
+const parser = new UAParser();
+
+// Add crawler detection rules
+const result = parser
+  .setUA('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')
+  .useExtension([Crawlers])
+  .getResult();
+
+console.log(result.browser.name); // 'Googlebot'
+console.log(result.browser.type); // 'crawler'
+```
+
+---
+
+## Method chaining
+
+`setUA()` and `useExtension()` both return `this`, enabling fluent chains with any of the getter methods.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Bots } from 'ua-parser-js/extensions';
+
+const ua = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36...';
+
+const result = new UAParser()
+  .setUA(ua)
+  .useExtension([Bots])
+  .getResult();
+
+console.log(result.browser.name); // 'Chrome'
+console.log(result.os.name);      // 'Android'
+console.log(result.device.model); // 'Pixel 7'
+```
+
+<Tip>
+  Getter methods (`getBrowser`, `getDevice`, etc.) do **not** return `this` — they return their respective data objects. Place getter calls at the end of a chain.
+</Tip>

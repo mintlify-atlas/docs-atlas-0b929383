@@ -1,0 +1,227 @@
+---
+title: "Result object"
+description: "Shape of the IResult object returned by getResult() and all sub-objects returned by individual getX() methods."
+---
+
+## Overview
+
+Every parse method returns a typed object that implements the `IData<T>` interface. This means every result — whether a full `IResult` or a component like `IBrowser` — carries helper methods (`is`, `toString`, `withClientHints`, `withFeatureCheck`) alongside its detection fields.
+
+All detection fields are **optional**. When UAParser cannot identify a property it is `undefined`, never an empty string or a placeholder value.
+
+---
+
+## `IResult`
+
+Returned by [`getResult()`](/api/methods#getresult) and by calling `UAParser()` as a function.
+
+<ResponseField name="ua" type="string" required>
+  The raw user-agent string that was parsed.
+</ResponseField>
+
+<ResponseField name="browser" type="IBrowser">
+  Detected browser information.
+
+  <Expandable title="properties">
+    <ResponseField name="name" type="string">
+      Browser name (e.g., `'Chrome'`, `'Firefox'`, `'Safari'`).
+    </ResponseField>
+    <ResponseField name="version" type="string">
+      Full browser version string (e.g., `'120.0.6099.109'`).
+    </ResponseField>
+    <ResponseField name="major" type="string">
+      Major version number as a string (e.g., `'120'`).
+    </ResponseField>
+    <ResponseField name="type" type="BrowserTypes">
+      Browser category. Values include `'inapp'` (in-app browser/WebView) and `'fetcher'` (headless crawler). `undefined` for standard browsers.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="cpu" type="ICPU">
+  Detected CPU architecture information.
+
+  <Expandable title="properties">
+    <ResponseField name="architecture" type="CPUArchs">
+      CPU architecture string (e.g., `'amd64'`, `'arm64'`, `'ia32'`, `'armhf'`, `'arm'`, `'sparc'`, `'68k'`, `'alpha'`).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="device" type="IDevice">
+  Detected device information.
+
+  <Expandable title="properties">
+    <ResponseField name="type" type="DeviceTypes">
+      Device category. One of: `'mobile'`, `'tablet'`, `'console'`, `'smarttv'`, `'wearable'`, `'xr'`, `'embedded'`.
+    </ResponseField>
+    <ResponseField name="vendor" type="string">
+      Device manufacturer (e.g., `'Apple'`, `'Samsung'`, `'Google'`).
+    </ResponseField>
+    <ResponseField name="model" type="string">
+      Device model name (e.g., `'iPhone'`, `'Galaxy S23'`, `'Pixel 8'`).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="engine" type="IEngine">
+  Detected rendering engine information.
+
+  <Expandable title="properties">
+    <ResponseField name="name" type="EngineNames">
+      Engine name (e.g., `'Blink'`, `'Gecko'`, `'WebKit'`, `'Trident'`, `'EdgeHTML'`).
+    </ResponseField>
+    <ResponseField name="version" type="string">
+      Engine version string.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="os" type="IOS">
+  Detected operating system information.
+
+  <Expandable title="properties">
+    <ResponseField name="name" type="string">
+      OS name (e.g., `'Windows'`, `'macOS'`, `'iOS'`, `'Android'`).
+    </ResponseField>
+    <ResponseField name="version" type="string">
+      OS version string (e.g., `'11'`, `'17.0'`, `'14'`).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## `IData<T>` methods
+
+Every result object — `IResult`, `IBrowser`, `ICPU`, `IDevice`, `IEngine`, and `IOS` — inherits the following methods from `IData<T>`.
+
+### `is(val)`
+
+```typescript
+is(val: string): boolean
+```
+
+Returns `true` if any of the object's detection fields (excluding version fields for browser/engine/os) case-insensitively match `val`.
+
+```javascript
+const browser = parser.getBrowser();
+
+browser.is('Chrome');     // true if name is 'Chrome'
+browser.is('Mobile');     // true if type is 'mobile'
+
+const device = parser.getDevice();
+device.is('Apple');       // true if vendor is 'Apple'
+device.is('iPhone');      // true if model is 'iPhone'
+```
+
+<Note>
+  `is()` strips trailing browser/OS type words (e.g., `' Browser'`, `' OS'`) before comparing, so `browser.is('Chrome')` matches even when the full name is `'Chrome Browser'`.
+</Note>
+
+### `toString()`
+
+```typescript
+toString(): string
+```
+
+Returns a human-readable string built from the most relevant fields. The format varies by object type:
+
+| Object | Format |
+|---|---|
+| `IBrowser` | `'Chrome 120'` |
+| `ICPU` | `'amd64'` |
+| `IDevice` | `'Apple iPhone'` |
+| `IEngine` | `'Blink 120.0.6099.109'` |
+| `IOS` | `'Windows 11'` |
+
+```javascript
+const browser = parser.getBrowser();
+console.log(browser.toString()); // 'Chrome 120'
+console.log(String(browser));    // same — toString() is called implicitly
+```
+
+### `withClientHints()`
+
+```typescript
+withClientHints(): PromiseLike<T> | T
+```
+
+Enhances the detection result using [User-Agent Client Hints](https://developer.mozilla.org/en-US/docs/Web/API/User-Agent_Client_Hints_API). In browsers that support high-entropy Client Hints (Chromium 85+), this returns a `Promise`. In Node.js and other environments it returns synchronously using HTTP Client Hints headers passed to the constructor.
+
+```javascript
+// Browser — async (high-entropy Client Hints)
+const browser = await parser.getBrowser().withClientHints();
+console.log(browser.name);    // accurate name, not reduced UA
+
+// Node.js — sync (uses sec-ch-ua-* headers from constructor)
+const os = parser.getOS().withClientHints();
+console.log(os.name);
+```
+
+<Tip>
+  Always `await` the result when calling `withClientHints()` in a browser, since it may return a `Promise` or a plain object depending on the environment.
+</Tip>
+
+### `withFeatureCheck()`
+
+```typescript
+withFeatureCheck(): PromiseLike<T> | T
+```
+
+Refines the detection result using runtime feature detection (e.g., `navigator.brave`, `navigator.userAgentData.mobile`, `navigator.maxTouchPoints`). Only meaningful in browser environments where `navigator` is available.
+
+```javascript
+// Detect Brave browser — not identifiable from UA string alone
+const browser = parser.getBrowser().withFeatureCheck();
+if (browser.name === 'Brave') {
+  console.log('Brave browser detected');
+}
+
+// Detect iPadOS — reports as macOS in UA string
+const device = parser.getDevice().withFeatureCheck();
+if (device.model === 'iPad') {
+  console.log('iPadOS device detected');
+}
+```
+
+---
+
+## Complete result example
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+const ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) '
+         + 'AppleWebKit/605.1.15 (KHTML, like Gecko) '
+         + 'Version/17.0 Mobile/15E148 Safari/604.1';
+
+const result = UAParser(ua);
+
+console.log(result);
+// {
+//   ua: 'Mozilla/5.0 (iPhone; ...',
+//   browser: {
+//     name: 'Mobile Safari',
+//     version: '17.0',
+//     major: '17',
+//     type: undefined
+//   },
+//   cpu: {
+//     architecture: undefined
+//   },
+//   device: {
+//     type: 'mobile',
+//     vendor: 'Apple',
+//     model: 'iPhone'
+//   },
+//   engine: {
+//     name: 'WebKit',
+//     version: '605.1.15'
+//   },
+//   os: {
+//     name: 'iOS',
+//     version: '17.0'
+//   }
+// }
+```

@@ -1,0 +1,153 @@
+---
+title: "Basic Parsing"
+description: "Parse user-agent strings to detect browser, engine, OS, CPU, and device information."
+---
+
+UAParser.js can be called as a plain function or instantiated as a class. Both styles return structured detection results with the same shape.
+
+## Function call style
+
+Calling `UAParser()` without `new` returns an `IResult` object directly:
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+const result = UAParser(
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+);
+
+console.log(result.browser.name);    // "Chrome"
+console.log(result.browser.version); // "120.0.0.0"
+console.log(result.browser.major);   // "120"
+console.log(result.os.name);         // "Windows"
+console.log(result.os.version);      // "10"
+console.log(result.device.type);     // undefined (desktop has no type)
+console.log(result.cpu.architecture);// "amd64"
+console.log(result.engine.name);     // "Blink"
+```
+
+## Class style
+
+The class style lets you reuse a single parser instance and swap the UA string with `setUA()`:
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+// Parse on construction
+const parser = new UAParser(
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+);
+const result = parser.getResult();
+
+// Or set the UA string later
+const result2 = new UAParser()
+  .setUA("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")
+  .getResult();
+
+console.log(result2.browser.name); // "Mobile Safari"
+console.log(result2.os.name);      // "iOS"
+console.log(result2.device.type);  // "mobile"
+console.log(result2.device.vendor);// "Apple"
+console.log(result2.device.model); // "iPhone"
+```
+
+## Individual getters
+
+Call individual getters when you only need one piece of information:
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+const parser = new UAParser(ua);
+
+parser.getBrowser(); // { name: "Chrome", version: "120.0.0.0", major: "120", type: undefined }
+parser.getCPU();     // { architecture: "amd64" }
+parser.getDevice();  // { type: undefined, vendor: undefined, model: undefined }
+parser.getEngine();  // { name: "Blink", version: "120.0.0.0" }
+parser.getOS();      // { name: "Windows", version: "10" }
+parser.getResult();  // full IResult object containing all of the above plus ua string
+```
+
+## `getResult()` output shape
+
+`getResult()` returns an `IResult` with the following structure:
+
+```typescript
+{
+  ua: string;
+  browser: { name?: string; version?: string; major?: string; type?: string };
+  cpu:     { architecture?: string };
+  device:  { type?: string; vendor?: string; model?: string };
+  engine:  { name?: string; version?: string };
+  os:      { name?: string; version?: string };
+}
+```
+
+<Note>
+All detection properties are optional. When a property cannot be determined from the UA string, it is `undefined` — never `null` or an empty string.
+</Note>
+
+## Parsing from HTTP headers (Node.js)
+
+Pass the request `headers` object directly to UAParser. It will extract the `user-agent` header automatically:
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import http from 'node:http';
+
+http.createServer((req, res) => {
+  const result = UAParser(req.headers);
+
+  console.log(result.browser.name); // e.g., "Chrome"
+  console.log(result.os.name);      // e.g., "Windows"
+
+  res.end(JSON.stringify(result));
+}).listen(3000);
+```
+
+You can also pass a `ua` string alongside headers — the explicit string takes precedence over the `user-agent` header:
+
+```javascript
+const result = UAParser(explicitUAString, req.headers);
+```
+
+## `is()` for comparisons
+
+Each detection result object exposes an `is()` method for case-insensitive comparisons. It matches against any property on that object:
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+const { browser, os, device } = UAParser(
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+);
+
+browser.is("Chrome");   // true
+os.is("Windows");       // true
+device.is("mobile");    // false
+```
+
+<Tip>
+`is()` strips common suffixes like " Browser" and " OS" before comparing, so `browser.is("Samsung")` matches a browser named "Samsung Internet".
+</Tip>
+
+## `toString()` for human-readable output
+
+Each detection object also has `toString()`, which concatenates the most meaningful properties:
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+const { browser, os, device, cpu, engine } = UAParser(
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+);
+
+browser.toString(); // "Chrome 120.0.0.0"
+os.toString();      // "Windows 10"
+device.toString();  // "undefined" (no vendor/model detected for desktop)
+cpu.toString();     // "amd64"
+engine.toString();  // "Blink 120.0.0.0"
+```
+
+`toString()` returns the string `"undefined"` when no detectable properties are present.

@@ -1,0 +1,250 @@
+---
+title: 'Node.js usage'
+description: 'Parse user-agent strings and request headers in Node.js using CommonJS or ES modules.'
+---
+
+UAParser.js runs on all Node.js versions. It has no native dependencies and works in CommonJS and ESM projects.
+
+## Installation
+
+```bash
+npm install ua-parser-js
+```
+
+## Importing
+
+<CodeGroup>
+
+```javascript CommonJS
+const { UAParser } = require('ua-parser-js');
+```
+
+```javascript ESM
+import { UAParser } from 'ua-parser-js';
+```
+
+</CodeGroup>
+
+## Basic parsing
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+const ua = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+
+const result = new UAParser(ua).getResult();
+
+console.log(result.browser.name);       // "Chrome"
+console.log(result.browser.version);    // "124.0.0.0"
+console.log(result.os.name);            // "macOS"
+console.log(result.os.version);         // "10.15.7"
+console.log(result.engine.name);        // "Blink"
+console.log(result.cpu.architecture);   // "amd64"
+```
+
+## Parsing from HTTP request headers
+
+### Passing request headers directly
+
+The fastest approach is to pass the entire `req.headers` object. UAParser.js reads the `user-agent` header automatically.
+
+```javascript
+import express from 'express';
+import { UAParser } from 'ua-parser-js';
+
+const app = express();
+
+app.get('/', (req, res) => {
+  const result = UAParser(req.headers);
+  res.json(result);
+});
+```
+
+### Extracting the User-Agent header explicitly
+
+If you want to parse a single User-Agent string extracted from the request, use the constructor form.
+
+```javascript
+app.get('/info', (req, res) => {
+  const ua = req.headers['user-agent'];
+  const result = new UAParser(ua).getResult();
+
+  res.json({
+    browser: result.browser.name,
+    os: result.os.name,
+    device: result.device.type ?? 'desktop',
+  });
+});
+```
+
+## Improved accuracy with `withClientHints()`
+
+Browsers that send [User-Agent Client Hints](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Sec-CH-UA) include `Sec-CH-UA-*` headers in the request. Pass the full headers object to `withClientHints()` on the server to use them.
+
+```javascript
+app.get('/detect', async (req, res) => {
+  const result = UAParser(req.headers).getResult().withClientHints(req.headers);
+
+  res.json({
+    browser: result.browser.name,
+    browserVersion: result.browser.version,
+    os: result.os.name,
+    osVersion: result.os.version,
+    cpu: result.cpu.architecture,
+  });
+});
+```
+
+<Note>
+To receive Client Hints, your server must respond with the `Accept-CH` header on the first request. For example: `res.set('Accept-CH', 'Sec-CH-UA-Full-Version-List, Sec-CH-UA-Platform-Version, Sec-CH-UA-Arch')`.
+</Note>
+
+## Middleware pattern for Express
+
+Use a middleware to attach the parsed result to every request object.
+
+<Steps>
+
+<Step title="Create the middleware">
+
+```javascript
+// middleware/ua.js
+import { UAParser } from 'ua-parser-js';
+
+export function uaMiddleware(req, res, next) {
+  req.ua = UAParser(req.headers);
+  next();
+}
+```
+
+</Step>
+
+<Step title="Register the middleware">
+
+```javascript
+import express from 'express';
+import { uaMiddleware } from './middleware/ua.js';
+
+const app = express();
+app.use(uaMiddleware);
+```
+
+</Step>
+
+<Step title="Use the parsed result in route handlers">
+
+```javascript
+app.get('/', (req, res) => {
+  const { browser, os, device } = req.ua;
+  res.json({ browser: browser.name, os: os.name, device: device.type });
+});
+```
+
+</Step>
+
+</Steps>
+
+## Bot detection
+
+Server-side middleware is the ideal place to detect bots and crawlers before they reach your application logic.
+
+### Using the `bot-detection` submodule
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { isBot, isAICrawler, isAIAssistant } from 'ua-parser-js/bot-detection';
+
+app.use((req, res, next) => {
+  const result = UAParser(req.headers);
+
+  if (isBot(result)) {
+    // Handle bots: return cached response, block, or log
+    return res.status(403).json({ error: 'Bots not allowed' });
+  }
+
+  if (isAICrawler(result)) {
+    console.log('AI crawler detected:', result.browser.name);
+  }
+
+  next();
+});
+```
+
+### Using predefined extensions for fine-grained detection
+
+The `ua-parser-js/extensions` submodule provides curated lists you can pass to `UAParser()` to detect specific categories of non-browser clients.
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import { Bots, Crawlers, Libraries } from 'ua-parser-js/extensions';
+
+app.use((req, res, next) => {
+  // Parse with crawler & bot extensions enabled
+  const result = UAParser(req.headers, [Crawlers]);
+
+  if (result.browser.type === 'crawler') {
+    console.log('Crawler:', result.browser.name);
+  }
+
+  next();
+});
+```
+
+Available extension sets from `ua-parser-js/extensions`:
+
+| Export | Detects |
+|--------|---------|
+| `Bots` | All bot types: crawlers, fetchers, CLIs, and libraries |
+| `Crawlers` | Web crawlers and search engine spiders |
+| `CLIs` | Command-line HTTP tools (curl, wget, HTTPie, etc.) |
+| `Emails` | Email client user-agents |
+| `Fetchers` | Link preview and metadata fetchers |
+| `InApps` | In-app browsers and webviews (Slack, Discord, etc.) |
+| `Libraries` | HTTP client libraries (axios, requests, OkHttp, etc.) |
+| `MediaPlayers` | Media player user-agents |
+| `ExtraDevices` | Additional device patterns |
+| `Vehicles` | Automotive in-vehicle browsers |
+
+## Using `toString()` and `is()` in server logic
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+const result = UAParser(req.headers);
+
+// Readable summary of the full result
+console.log(result.toString());
+// e.g. "Chrome 124.0.0.0 / Blink / macOS 10.15.7 / Apple"
+
+// Simple value comparison on any result component
+if (result.browser.is('Mobile Chrome')) {
+  // Serve mobile-optimised response
+}
+
+if (result.os.is('macOS')) {
+  // macOS-specific path
+}
+```
+
+## Logging and analytics
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+function logRequest(req) {
+  const r = UAParser(req.headers);
+
+  return {
+    timestamp: new Date().toISOString(),
+    ip: req.ip,
+    browser: `${r.browser.name} ${r.browser.version}`,
+    os: r.os.toString(),
+    device: r.device.type ?? 'desktop',
+    isBot: r.browser.type === 'crawler' || r.browser.type === 'fetcher',
+  };
+}
+```
+
+<Tip>
+On the server, prefer passing `req.headers` to `UAParser()` rather than constructing a new `UAParser` instance per request. The function-call form is slightly less overhead when you only need `getResult()`.
+</Tip>

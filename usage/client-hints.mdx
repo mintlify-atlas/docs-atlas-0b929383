@@ -1,0 +1,150 @@
+---
+title: "Client Hints"
+description: "Improve detection accuracy using the User-Agent Client Hints API and browser feature detection."
+---
+
+Modern browsers progressively reduce ("freeze") the information available in the `User-Agent` string to improve privacy. The [User-Agent Client Hints API](https://developer.mozilla.org/en-US/docs/Web/API/User-Agent_Client_Hints_API) provides a structured, opt-in alternative that returns accurate, high-entropy data.
+
+UAParser.js supports Client Hints through two methods available on every result object: `withClientHints()` and `withFeatureCheck()`.
+
+<Note>
+`withClientHints()` returns a **Promise** when called in a browser that supports `navigator.userAgentData` (Chromium 85+). Always `await` it or handle the returned promise.
+</Note>
+
+## `withClientHints()` — browser side
+
+In a browser, call `withClientHints()` on a result object. It requests high-entropy values from `navigator.userAgentData` and uses them to refine the parsed result:
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+// Returns a Promise in supporting browsers
+const result = await UAParser().getResult().withClientHints();
+
+console.log(result.browser.name);    // Accurate brand (e.g., "Google Chrome")
+console.log(result.browser.version); // Full version string from fullVersionList
+console.log(result.os.name);         // "Windows" / "macOS" / "Android" …
+console.log(result.os.version);      // Accurate OS version (e.g., "11" for Windows 11)
+console.log(result.cpu.architecture);// "arm64" or "amd64" from sec-ch-ua-arch
+```
+
+<Warning>
+`withClientHints()` is only meaningful when the current page's user agent matches `navigator.userAgent`. Passing an arbitrary UA string and then calling `withClientHints()` on it will mix data from two different clients.
+</Warning>
+
+## `withClientHints()` — server side
+
+On the server (Node.js), pass the request headers to UAParser. The library reads the `sec-ch-ua-*` headers and refines the result synchronously — no Promise is involved:
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+import http from 'node:http';
+
+http.createServer((req, res) => {
+  // Pass headers to get both UA string and Client Hints headers
+  const result = UAParser(req.headers).getResult().withClientHints(req.headers);
+
+  console.log(result.browser.name);    // From sec-ch-ua-full-version-list
+  console.log(result.os.version);      // From sec-ch-ua-platform-version
+  console.log(result.cpu.architecture);// From sec-ch-ua-arch + sec-ch-ua-bitness
+  console.log(result.device.model);    // From sec-ch-ua-model
+
+  res.end(JSON.stringify(result));
+}).listen(3000);
+```
+
+The relevant `Sec-CH-UA-*` request headers the library reads:
+
+| Header                        | Used for                          |
+| ----------------------------- | --------------------------------- |
+| `Sec-CH-UA`                   | Browser brand and version         |
+| `Sec-CH-UA-Full-Version-List` | Full browser version              |
+| `Sec-CH-UA-Mobile`            | Device type (mobile flag)         |
+| `Sec-CH-UA-Model`             | Device model                      |
+| `Sec-CH-UA-Platform`          | OS name                           |
+| `Sec-CH-UA-Platform-Version`  | OS version                        |
+| `Sec-CH-UA-Arch`              | CPU architecture                  |
+| `Sec-CH-UA-Bitness`           | CPU bitness (used with arch)      |
+| `Sec-CH-UA-Form-Factors`      | Device form factor (tablet, etc.) |
+
+You need to opt in to these headers by sending the appropriate `Accept-CH` response header. For example:
+
+```javascript
+res.setHeader(
+  'Accept-CH',
+  'Sec-CH-UA-Full-Version-List, Sec-CH-UA-Platform-Version, Sec-CH-UA-Arch, Sec-CH-UA-Bitness, Sec-CH-UA-Model, Sec-CH-UA-Form-Factors'
+);
+```
+
+## `withFeatureCheck()` — feature-based refinement
+
+`withFeatureCheck()` improves results by inspecting browser and navigator properties that are not available in the UA string:
+
+- Detects **Brave** browser via `navigator.brave.isBrave()`
+- Corrects **iPadOS** misidentification (iPadOS reports as macOS in the UA string)
+- Fills in missing device type using `navigator.userAgentData.mobile`
+- Fills in missing OS name using `navigator.userAgentData.platform`
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+const result = await UAParser().getResult().withClientHints();
+const refined = result.withFeatureCheck();
+
+console.log(refined.browser.name); // "Brave" if running in Brave
+console.log(refined.device.type);  // "tablet" if running on iPadOS
+```
+
+<Note>
+`withFeatureCheck()` only makes changes when `navigator.userAgent` matches the UA string that was parsed. It has no effect on the server or when parsing arbitrary strings.
+</Note>
+
+## Chaining both methods
+
+You can chain `withClientHints()` and `withFeatureCheck()` together for maximum accuracy:
+
+<Tabs>
+  <Tab title="Browser (async)">
+    ```javascript
+    import { UAParser } from 'ua-parser-js';
+
+    const result = await UAParser()
+      .getResult()
+      .withClientHints()
+      .then(r => r.withFeatureCheck());
+
+    console.log(result.browser.name);
+    console.log(result.os.version);
+    console.log(result.device.type);
+    ```
+  </Tab>
+  <Tab title="Server (Node.js)">
+    ```javascript
+    import { UAParser } from 'ua-parser-js';
+
+    // Server-side: withClientHints() is synchronous
+    const result = UAParser(req.headers)
+      .getResult()
+      .withClientHints(req.headers);
+
+    // withFeatureCheck() has no effect on the server
+    console.log(result.browser.name);
+    console.log(result.os.version);
+    ```
+  </Tab>
+</Tabs>
+
+## Individual result objects
+
+`withClientHints()` and `withFeatureCheck()` are also available on individual result objects (`IBrowser`, `ICPU`, `IDevice`, `IEngine`, `IOS`), not just on the top-level `IResult`:
+
+```javascript
+import { UAParser } from 'ua-parser-js';
+
+const parser = new UAParser();
+const browser = await parser.getBrowser().withClientHints();
+const os      = await parser.getOS().withClientHints();
+
+console.log(browser.name);    // Accurate browser brand
+console.log(os.version);      // Accurate OS version
+```

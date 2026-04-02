@@ -1,97 +1,91 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "UAParser.js — User-Agent Detection Library"
+description: "Detect browsers, operating systems, devices, CPUs, engines, bots, AI crawlers, and more from User-Agent strings and Client Hints. Works in the browser and Node.js."
 ---
 
-## Setting up
+UAParser.js is the most comprehensive JavaScript library for parsing User-Agent strings and Client Hints data. With 10,000+ GitHub stars and millions of weekly npm downloads, it's the essential tool for user-agent detection in web development.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install via npm, CDN, or direct download. Works with CommonJS and ES Modules.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Parse your first user-agent string and get results in under a minute.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="API Reference" icon="code" href="/api/uaparser-class">
+    Full reference for the UAParser class, all methods, and return types.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Migration Guide" icon="arrows-rotate" href="/guides/migration-v1-to-v2">
+    Upgrading from v1? See what's changed and how to migrate.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What UAParser.js detects
 
-Everything you need to create world-class documentation.
+<CardGroup cols={3}>
+  <Card title="Browser" icon="globe">
+    Name, version, major version, and type (crawler, email, in-app, etc.)
+  </Card>
+  <Card title="Operating System" icon="desktop">
+    Name and version across Windows, macOS, Linux, iOS, Android, and more.
+  </Card>
+  <Card title="Device" icon="mobile">
+    Type (mobile, tablet, console, smarttv, wearable, XR), vendor, and model.
+  </Card>
+  <Card title="CPU" icon="microchip">
+    Architecture: x86, amd64, arm, arm64, and more.
+  </Card>
+  <Card title="Engine" icon="gear">
+    Rendering engine: Blink, Gecko, WebKit, Trident, and others.
+  </Card>
+  <Card title="Bots & AI" icon="robot">
+    Bots, crawlers, AI assistants, AI crawlers, fetchers, and more.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Get started in seconds
 
-## Need inspiration?
+<Steps>
+  <Step title="Install the package">
+    ```bash
+    npm install ua-parser-js
+    ```
+  </Step>
+  <Step title="Import and parse">
+    ```javascript
+    import { UAParser } from 'ua-parser-js';
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+    const parser = new UAParser();
+    const result = parser.getResult();
+
+    console.log(result.browser.name);  // e.g. "Chrome"
+    console.log(result.os.name);       // e.g. "Windows"
+    console.log(result.device.type);   // e.g. "mobile"
+    ```
+  </Step>
+  <Step title="Enhance with Client Hints">
+    ```javascript
+    const result = await parser.getResult().withClientHints();
+    console.log(result.browser.version); // More accurate version
+    ```
+  </Step>
+</Steps>
+
+## Packages & licensing
+
+UAParser.js v2 is available under the **AGPL-3.0** open-source license. PRO commercial licenses are also available for use in proprietary applications.
+
+<CardGroup cols={2}>
+  <Card title="Bot detection" icon="shield" href="/modules/bot-detection">
+    Detect bots, AI crawlers, and AI assistants with the bot-detection submodule.
+  </Card>
+  <Card title="Browser detection" icon="browser" href="/modules/browser-detection">
+    Check for Chrome family, Electron, EU timezone, and standalone PWA.
+  </Card>
+  <Card title="Device detection" icon="tablet" href="/modules/device-detection">
+    Get device vendor from model name, detect Apple Silicon.
+  </Card>
+  <Card title="Extensions" icon="puzzle-piece" href="/usage/extensions">
+    Use predefined extension sets for emails, CLI tools, media players, and vehicles.
+  </Card>
+</CardGroup>
